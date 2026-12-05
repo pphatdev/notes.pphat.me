@@ -278,6 +278,14 @@ body {
   &:hover {
     border-color: var(--border-strong);
   }
+  /* Keep browser autofill on the theme instead of its pale blue/yellow fill. */
+  &:-webkit-autofill,
+  &:-webkit-autofill:hover,
+  &:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--on-surface);
+    caret-color: var(--on-surface);
+    transition: background-color 9999s ease-out 0s;
+  }
   &:focus {
     outline: none;
     border-color: var(--primary);

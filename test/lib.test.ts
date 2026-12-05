@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accessTokenMaxAge, safeNextPath } from "@/lib/auth-utils";
+import { accessTokenMaxAge, githubStartUrl, isSameOrigin, safeNextPath } from "@/lib/auth-utils";
 import { addDays, dayLabel, isCalendarDate, longDay, relativeTime, shortDay, todayIn } from "@/lib/date";
 import { DEFAULT_FOLDER_STYLE, FOLDER_COLORS, folderStyle, isFolderColor } from "@/lib/folders";
 import { faviconSrc, iconHost, linkIconSrc, monogramSvg, trustedTechLogo } from "@/lib/favicon";
@@ -246,5 +246,33 @@ describe("folder colours", () => {
   it("falls back to the default style", () => {
     expect(folderStyle(null)).toBe(DEFAULT_FOLDER_STYLE);
     expect(folderStyle("violet").icon).toContain("violet");
+  });
+});
+
+describe("githubStartUrl", () => {
+  it("points at the API's GitHub start endpoint with an encoded return_to", () => {
+    const url = new URL(githubStartUrl("https://api.pphat.me", "https://notes.pphat.me/auth/callback"));
+    expect(url.origin + url.pathname).toBe("https://api.pphat.me/v1/api/auth/github");
+    expect(url.searchParams.get("return_to")).toBe("https://notes.pphat.me/auth/callback");
+  });
+});
+
+describe("isSameOrigin", () => {
+  it("accepts a matching Origin", () => {
+    expect(isSameOrigin("https://notes.pphat.me", null, "notes.pphat.me")).toBe(true);
+  });
+
+  it.each([
+    ["https://evil.test", null],
+    ["https://notes.pphat.me.evil.test", null],
+    ["not a url", null],
+  ])("rejects Origin %s", (origin, site) => {
+    expect(isSameOrigin(origin, site, "notes.pphat.me")).toBe(false);
+  });
+
+  it("without Origin, trusts only Sec-Fetch-Site: same-origin", () => {
+    expect(isSameOrigin(null, "same-origin", "notes.pphat.me")).toBe(true);
+    expect(isSameOrigin(null, "cross-site", "notes.pphat.me")).toBe(false);
+    expect(isSameOrigin(null, null, "notes.pphat.me")).toBe(false);
   });
 });
