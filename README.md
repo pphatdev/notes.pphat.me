@@ -42,6 +42,7 @@ A keyboard-first home for your bookmarks, today's tasks and quick notes.
 | `/notes` | Markdown notes: pin, search and edit |
 | `/search` | Search across notes and bookmarks, including domains and `#tags` |
 | `/extension` | Download and install steps for the new tab extension |
+| `/domain` | Use the app on a domain of your own (signed in) |
 
 ## Keyboard shortcuts
 
@@ -166,9 +167,23 @@ The app works signed out straight away. To sign in, use an account in the API's 
 2. Run `pnpm run deploy` here. The `API` service binding expects the API worker to be named `blog-api`.
 3. For GitHub sign-in, the API's `AUTH_REDIRECT_ALLOWLIST` must include `https://notes.pphat.me/auth/callback`.
 
+## Custom domains
+
+Everyone uses notes.pphat.me. A signed-in user can add one domain of their own on `/domain`
+(e.g. `notes.example.com`) and CNAME it to `custom.notes.pphat.me`. The API registers it as a Cloudflare for
+SaaS custom hostname, which verifies it and issues the certificate, and adds a Workers route for that hostname
+to this worker.
+
+- On a custom domain only its owner can sign in, and only with email: GitHub sign-in returns to a fixed list
+  of addresses. Anyone else is signed straight back out.
+- `robots.txt` blocks all crawling there, and canonical URLs point at notes.pphat.me.
+- Set up once on the `pphat.me` zone: SSL for SaaS on, a proxied fallback origin `custom.notes.pphat.me`
+  (`AAAA 100::`), and the API's `NOTES_DOMAIN_ZONE_ID` plus the `NOTES_DOMAIN_CF_TOKEN` secret.
+
 ## Known limits
 
 - An account signed in with GitHub is separate from an email account with the same address.
 - Folder pins made while signed out aren't imported into the account.
+- One custom domain per account, and accounts that only use GitHub can't sign in on their custom domain.
 - The API rate-limits per client IP, and every request reaches it from this worker, so writes share one
   bucket (20 a minute). Fine for personal use.

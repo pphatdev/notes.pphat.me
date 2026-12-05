@@ -1,9 +1,10 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ACCESS_COOKIE, AuthRequiredError, REFRESH_COOKIE, apiFetch } from "./api";
 import { accessTokenMaxAge } from "./auth-utils";
-import { tokenPairSchema } from "./schemas";
+import { hostName, isCustomHost } from "./domain";
+import { notesDomainOrNullSchema, tokenPairSchema } from "./schemas";
 
 /**
  * Session lifecycle. The API rotates refresh tokens and revokes the whole
@@ -25,6 +26,28 @@ async function storeTokens(body: unknown): Promise<void> {
   const jar = await cookies();
   jar.set(ACCESS_COOKIE, accessToken, { ...cookieBase(), maxAge: accessTokenMaxAge(accessToken) });
   jar.set(REFRESH_COOKIE, refreshToken, { ...cookieBase(), maxAge: REFRESH_MAX_AGE });
+}
+
+/** Shown when someone signs in on a custom domain that isn't theirs. */
+export const NOT_DOMAIN_OWNER_ERROR = "This address belongs to another account. Sign in on notes.pphat.me instead.";
+
+/**
+ * On a user's own domain, only its owner may sign in: otherwise whoever controls that
+ * domain's DNS could later point it elsewhere and collect other people's sessions.
+ * Always true on our own hosts.
+ */
+async function mayUseThisHost(accessToken: string): Promise<boolean> {
+  const host = (await headers()).get("host");
+  if (!isCustomHost(host)) return true;
+  const res = await apiFetch("/notes-domain", { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (!res.ok) return false;
+  const domain = notesDomainOrNullSchema.safeParse(await res.json().catch(() => undefined));
+  return domain.success && domain.data?.hostname === hostName(host);
+}
+
+/** Revoke a refresh token we decided not to keep (best effort). */
+async function revoke(refreshToken: string): Promise<void> {
+  await apiFetch("/auth/logout", { method: "POST", headers: { Cookie: `${API_REFRESH_COOKIE}=${refreshToken}` } }).catch(() => undefined);
 }
 
 export async function clearSession(): Promise<void> {
@@ -53,7 +76,13 @@ export async function signIn(email: string, password: string): Promise<string | 
     if (res.status === 429) return "Too many attempts. Wait a minute and try again.";
     return typeof body?.error === "string" ? body.error : "Sign-in failed. Try again.";
   }
-  await storeTokens(body);
+  const tokens = tokenPairSchema.safeParse(body);
+  if (!tokens.success) return "Sign-in failed. Try again.";
+  if (!(await mayUseThisHost(tokens.data.accessToken))) {
+    await revoke(tokens.data.refreshToken);
+    return NOT_DOMAIN_OWNER_ERROR;
+  }
+  await storeTokens(tokens.data);
   return null;
 }
 
@@ -67,6 +96,10 @@ export async function signInWithTokens(tokens: unknown): Promise<boolean> {
   if (!parsed.success) return false;
   const res = await apiFetch("/auth/me", { headers: { Authorization: `Bearer ${parsed.data.accessToken}` } });
   if (!res.ok) return false;
+  if (!(await mayUseThisHost(parsed.data.accessToken))) {
+    await revoke(parsed.data.refreshToken);
+    return false;
+  }
   await storeTokens(parsed.data);
   return true;
 }
@@ -97,12 +130,7 @@ export async function refreshSession(): Promise<boolean> {
  */
 export async function signOut(): Promise<void> {
   const refreshToken = (await cookies()).get(REFRESH_COOKIE)?.value;
-  if (refreshToken) {
-    await apiFetch("/auth/logout", {
-      method: "POST",
-      headers: { Cookie: `${API_REFRESH_COOKIE}=${refreshToken}` },
-    }).catch(() => undefined);
-  }
+  if (refreshToken) await revoke(refreshToken);
   await clearSession();
 }
 

@@ -44,6 +44,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Link href="/extension" prefetch={false} className="hover:text-primary">
             New tab extension
           </Link>
+          {guest ? null : (
+            <Link href="/domain" prefetch={false} className="hover:text-primary">
+              Your domain
+            </Link>
+          )}
           <span className="contents [@media(hover:none)]:hidden">
             {SHORTCUTS.map(([keys, label]) => (
               <span key={label} className="hidden items-center gap-1.5 sm:inline-flex">

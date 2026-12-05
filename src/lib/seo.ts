@@ -14,7 +14,7 @@ export const PRIVATE_ROBOTS: Metadata["robots"] = { index: false, follow: false 
 export const PUBLIC_PATHS = ["/", "/extension"] as const;
 
 /** Paths kept out of robots.txt crawling. */
-export const PRIVATE_PATHS = ["/auth/", "/favicons/", "/links", "/notes", "/search", "/today", "/login", "/downloads/"] as const;
+export const PRIVATE_PATHS = ["/auth/", "/favicons/", "/links", "/notes", "/search", "/today", "/domain", "/login", "/downloads/"] as const;
 
 /** Shared Open Graph fields. Next replaces (doesn't merge) a page's openGraph, so pages spread this. */
 export const OPEN_GRAPH = {
