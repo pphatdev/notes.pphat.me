@@ -1,36 +1,61 @@
 import Link from "next/link";
+import { setNotePinned } from "@/app/(app)/actions";
 import { relativeTime } from "@/lib/date";
-import { noteDisplayTitle, noteExcerpt } from "@/lib/notes";
+import { noteDisplayTitle, noteExcerpt, noteTags } from "@/lib/notes";
 import type { Note } from "@/lib/schemas";
-import { PinIcon } from "./icons";
+import { CopyButton } from "./copy-button";
+import { PinFilledIcon, PinIcon } from "./icons";
 
 /**
- * A quick note as an interactive card: title, excerpt, relative time, pin cue.
- * `compact` trims the excerpt for side columns.
+ * A quick note card: title + pin toggle, excerpt, then #tag, copy and relative time.
+ * The title link stretches over the card; the pin and copy controls sit above it.
  */
-export function NoteCard({ note, timeZone, compact = false }: { note: Note; timeZone: string; compact?: boolean }) {
+export function NoteCard({ note, timeZone }: { note: Note; timeZone: string }) {
   const excerpt = noteExcerpt(note);
+  const tag = noteTags(note.content)[0];
+
   return (
-    <Link
-      href={`/notes/${note.id}`}
-      prefetch={false}
-      className="card-interactive enter flex h-full flex-col gap-1.5 p-4"
+    <article
+      className={`card-interactive enter relative flex h-full flex-col p-5 focus-within:border-primary ${
+        note.pinned ? "border-[color-mix(in_srgb,var(--primary)_35%,var(--border-subtle))]" : ""
+      }`}
     >
-      <div className="flex items-start gap-2">
-        <h3 className="type-title min-w-0 flex-1 truncate">{noteDisplayTitle(note)}</h3>
-        {note.pinned ? (
-          <span className="mt-1 shrink-0 text-accent" title="Pinned">
-            <PinIcon />
-            <span className="sr-only">Pinned</span>
-          </span>
+      <div className="flex items-start gap-3">
+        <h3 className="type-title min-w-0 flex-1 truncate">
+          <Link href={`/notes/${note.id}`} prefetch={false} className="outline-none after:absolute after:inset-0 after:rounded-[12px]">
+            {noteDisplayTitle(note)}
+          </Link>
+        </h3>
+        <form action={setNotePinned.bind(null, note.id, !note.pinned)} className="relative z-10 -mt-1 -mr-2">
+          <button
+            type="submit"
+            className={`btn-icon size-8 ${note.pinned ? "text-primary" : ""}`}
+            aria-label={note.pinned ? "Unpin note" : "Pin note"}
+            aria-pressed={note.pinned}
+            title={note.pinned ? "Unpin note" : "Pin note"}
+          >
+            {note.pinned ? <PinFilledIcon /> : <PinIcon />}
+          </button>
+        </form>
+      </div>
+
+      <div className="flex-1">
+        {excerpt ? (
+          <p className="mt-2 line-clamp-3 text-on-surface-variant">{excerpt}</p>
         ) : null}
       </div>
-      {excerpt ? (
-        <p className={`type-body-sm text-on-surface-variant ${compact ? "line-clamp-2" : "line-clamp-4"}`}>{excerpt}</p>
-      ) : null}
-      <time dateTime={note.updatedAt} className="type-mono mt-auto pt-1 text-muted">
-        {relativeTime(note.updatedAt, timeZone)}
-      </time>
-    </Link>
+
+      <div className="mt-4 flex items-center gap-2 border-t border-border-subtle pt-3">
+        {tag ? <span className="tag bg-surface-container text-on-surface-variant">#{tag}</span> : null}
+        <span className="ml-auto flex items-center gap-1">
+          <span className="relative z-10">
+            <CopyButton text={note.content || note.title} label="Copy note" className="size-7" />
+          </span>
+          <time dateTime={note.updatedAt} className="type-mono text-muted">
+            {relativeTime(note.updatedAt, timeZone)}
+          </time>
+        </span>
+      </div>
+    </article>
   );
 }

@@ -7,7 +7,8 @@ import { useEffect } from "react";
 const FOCUS_KEYS: Record<string, { id: string; fallback: string }> = {
   t: { id: "quick-task", fallback: "/?focus=task" },
   n: { id: "quick-note", fallback: "/?focus=note" },
-  "/": { id: "search", fallback: "/notes" },
+  l: { id: "quick-link", fallback: "/links?focus=link" },
+  "/": { id: "search", fallback: "/?focus=search" },
 };
 
 const CLICK_KEYS: Record<string, string> = { "[": "prev-day", "]": "next-day" };
@@ -40,7 +41,7 @@ export function Shortcuts() {
       // ⌘/Ctrl+K: search.
       if (mod && key === "k") {
         e.preventDefault();
-        focusById("search");
+        if (!focusById("search")) router.push("/?focus=search");
         return;
       }
 

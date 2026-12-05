@@ -1,51 +1,39 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
-import { AppNav } from "@/components/app-nav";
-import { HeaderSearch } from "@/components/header-search";
-import { SignOutIcon } from "@/components/icons";
 import { Shortcuts } from "@/components/shortcuts";
+import { SiteHeader } from "@/components/site-header";
+import { appTimeZone } from "@/lib/config";
 import { hasSession } from "@/lib/session";
-import { signOutAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 const SHORTCUTS: Array<[keys: string[], label: string]> = [
-  [["T"], "New task"],
-  [["N"], "Quick note"],
   [["⌘K"], "Search"],
-  [["["], "Previous day"],
-  [["]"], "Next day"],
-  [["⌘↵"], "Submit"],
+  [["N"], "Quick note"],
+  [["T"], "New task"],
+  [["L"], "Add link"],
+  [["⌘↵"], "Save"],
   [["⌘S"], "Save note"],
 ];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   if (!(await hasSession())) redirect("/login");
+  const timeZone = await appTimeZone();
+  const dateLabel = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", month: "short", day: "numeric" }).format(
+    new Date(),
+  );
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 sm:px-8">
+    <div className="flex min-h-dvh flex-col">
       <Shortcuts />
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-border-subtle py-4">
-        <Link href="/" prefetch={false} className="font-serif text-[22px] leading-7 tracking-[-0.2px]">
-          Daily notes
-        </Link>
-        <AppNav />
-        <div className="order-last w-full sm:order-none sm:ml-auto sm:w-72">
-          <Suspense fallback={<div className="field h-10" />}>
-            <HeaderSearch />
-          </Suspense>
+      <div className="border-b border-border-subtle bg-surface-low/60">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8">
+          <SiteHeader dateLabel={dateLabel} />
         </div>
-        <form action={signOutAction} className="ml-auto sm:ml-0">
-          <button type="submit" className="btn-icon" aria-label="Sign out" title="Sign out">
-            <SignOutIcon />
-          </button>
-        </form>
-      </header>
+      </div>
 
-      <div className="flex-1 py-8 sm:py-12">{children}</div>
+      <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-8 sm:py-12">{children}</div>
 
-      <footer className="hidden flex-wrap gap-x-5 sm:flex [@media(hover:none)]:hidden gap-y-2 border-t border-border-subtle py-5 type-label text-muted">
+      <footer className="mx-auto hidden w-full max-w-6xl flex-wrap gap-x-5 gap-y-2 border-t border-border-subtle px-4 py-5 type-label text-muted sm:flex sm:px-8 [@media(hover:none)]:hidden">
         {SHORTCUTS.map(([keys, label]) => (
           <span key={label} className="inline-flex items-center gap-1.5">
             {keys.map((k) => (

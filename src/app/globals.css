@@ -335,6 +335,17 @@ body {
 
 /* ---------------------------------------------------------------- chips */
 
+/* Horizontal chip rail: scrolls sideways. Thin scrollbar for mouse users, none on touch. */
+@utility scroll-rail {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  @media (hover: none) {
+    scrollbar-width: none;
+  }
+}
+
 @utility chip {
   display: inline-flex;
   align-items: center;

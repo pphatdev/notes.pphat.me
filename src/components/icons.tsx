@@ -76,3 +76,62 @@ export const SignOutIcon = (p: IconProps) => (
     <path d="M6.5 13.5h-3v-11h3M10 11l3-3-3-3M13 8H6.5" />
   </Svg>
 );
+
+export const LinkIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6.5 9.5a2.5 2.5 0 0 0 3.5 0l2.5-2.5a2.5 2.5 0 0 0-3.5-3.5l-.75.75" />
+    <path d="M9.5 6.5a2.5 2.5 0 0 0-3.5 0L3.5 9a2.5 2.5 0 0 0 3.5 3.5l.75-.75" />
+  </Svg>
+);
+
+export const CopyIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+    <path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" />
+  </Svg>
+);
+
+export const ExternalIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M9 2.5h4.5V7M13.5 2.5 7.5 8.5M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3" />
+  </Svg>
+);
+
+export const PencilIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m10.5 2.5 3 3-8 8h-3v-3Z" />
+  </Svg>
+);
+
+export const NotebookIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3.5" y="2" width="9" height="12" rx="1.5" />
+    <path d="M6.5 2v12M8.5 5.5h2M8.5 8h2" />
+  </Svg>
+);
+
+export const NotePenIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.5 4h7M2.5 7h5M2.5 10h3" />
+    <path d="m12 6.5 1.5 1.5-4.5 4.5H7.5V11Z" />
+  </Svg>
+);
+
+export const ArrowUpRightIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 11 11 5M6 5h5v5" />
+  </Svg>
+);
+
+export const PinFilledIcon = (p: IconProps) => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" className={p.className}>
+    <path
+      d="M9.5 2.5 13.5 6.5 11 7.5 8.5 10 8.5 12.5 3.5 7.5 6 7.5 8.5 5Z"
+      fill="currentColor"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+    <path d="m5.5 10.5-3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);

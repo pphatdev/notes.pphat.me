@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { accessTokenMaxAge, safeNextPath } from "@/lib/auth-utils";
 import { addDays, dayLabel, isCalendarDate, longDay, relativeTime, shortDay, todayIn } from "@/lib/date";
-import { noteDisplayTitle, noteExcerpt } from "@/lib/notes";
+import { linkDisplayTitle, linkDomain, normalizeLinkInput, safeHref } from "@/lib/links";
+import { noteDisplayTitle, noteExcerpt, noteTags, withTags } from "@/lib/notes";
 
 describe("safeNextPath", () => {
   it.each(["/", "/notes", "/notes/abc?x=1", "/?date=2026-12-05"])("keeps same-site path %s", (p) => {
@@ -121,5 +122,57 @@ describe("noteExcerpt", () => {
 
   it("caps the length", () => {
     expect(noteExcerpt({ title: "x", content: "a".repeat(500) }, 10)).toHaveLength(10);
+  });
+});
+
+describe("links", () => {
+  it.each([
+    ["https://hono.dev/docs", "https://hono.dev/docs"],
+    ["http://localhost:3000/x", "http://localhost:3000/x"],
+    ["javascript:alert(1)", null],
+    ["data:text/html,hi", null],
+    ["not a url", null],
+  ])("safeHref(%s) → %s", (input, expected) => {
+    expect(safeHref(input)).toBe(expected);
+  });
+
+  it.each([
+    ["hono.dev/docs", "https://hono.dev/docs"],
+    ["  https://example.com  ", "https://example.com/"],
+    ["localhost:3001", null], // parsed as scheme "localhost:" → not http(s)
+    ["javascript:alert(1)", null],
+    ["just words", null],
+    ["", null],
+  ])("normalizeLinkInput(%j) → %s", (input, expected) => {
+    expect(normalizeLinkInput(input)).toBe(expected);
+  });
+
+  it("shows the domain without www", () => {
+    expect(linkDomain("https://www.example.com/a")).toBe("example.com");
+  });
+
+  it("falls back to domain + path when there is no title", () => {
+    expect(linkDisplayTitle({ title: "", url: "https://www.example.com/docs/" })).toBe("example.com/docs");
+    expect(linkDisplayTitle({ title: "", url: "https://example.com/" })).toBe("example.com");
+    expect(linkDisplayTitle({ title: " Docs ", url: "https://example.com/" })).toBe("Docs");
+  });
+});
+
+describe("note tags", () => {
+  it("finds #tags but not markdown headings", () => {
+    expect(noteTags("# Heading\nShip it #Dev and #design.\n#dev again")).toEqual(["dev", "design"]);
+  });
+
+  it("appends chosen tags once, on their own line", () => {
+    expect(withTags("Body", ["dev", "Idea"])).toBe("Body\n\n#dev #idea");
+    expect(withTags("Body #dev", ["dev"])).toBe("Body #dev");
+    expect(withTags("", ["meeting"])).toBe("#meeting");
+    expect(withTags("Body", ["bad tag!"])).toBe("Body");
+  });
+
+  it("keeps tags out of excerpts and derived titles", () => {
+    const note = { title: "", content: "Plan release\nCheck builds\n\n#dev #release" };
+    expect(noteDisplayTitle(note)).toBe("Plan release");
+    expect(noteExcerpt(note)).toBe("Check builds");
   });
 });
