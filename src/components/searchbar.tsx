@@ -14,8 +14,8 @@ export function Searchbar({ defaultValue = "", autoFocus = false }: { defaultVal
         name="q"
         type="search"
         defaultValue={defaultValue}
-        placeholder="Search notes, links, domains, or #tags…"
-        aria-label="Search notes and links"
+        placeholder="Search notes, bookmarks, domains, or #tags…"
+        aria-label="Search notes and bookmarks"
         autoComplete="off"
         autoFocus={autoFocus}
         className="field h-14 pr-16 pl-13 text-[15px]"

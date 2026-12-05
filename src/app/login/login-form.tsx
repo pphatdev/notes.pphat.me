@@ -6,7 +6,7 @@ import { loginAction, type LoginState } from "./actions";
 
 /** Compact auth-card input: rounded rectangle, hairline border, faint inner lift. */
 const INPUT =
-  "h-10 w-full rounded-[10px] border border-border-subtle bg-surface-lowest px-3 text-[14px] text-on-surface shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition-[border-color,box-shadow] duration-120 ease-out placeholder:text-muted hover:border-border-strong focus:border-primary focus:shadow-[0_0_0_3px_var(--focus-ring)] focus:outline-none autofill:[-webkit-text-fill-color:var(--on-surface)] autofill:[transition:background-color_9999s]";
+  "h-10 w-full rounded border border-border-subtle bg-surface-lowest px-3 text-[14px] text-on-surface shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition-[border-color,box-shadow] duration-120 ease-out placeholder:text-muted hover:border-border-strong focus:border-primary focus:shadow-[0_0_0_3px_var(--focus-ring)] focus:outline-none autofill:[-webkit-text-fill-color:var(--on-surface)] autofill:[transition:background-color_9999s]";
 const LABEL = "text-[13px] font-medium text-on-surface";
 
 export function LoginForm({ next }: { next: string }) {
@@ -49,7 +49,7 @@ export function LoginForm({ next }: { next: string }) {
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute top-1/2 right-1 grid size-8 -translate-y-1/2 place-items-center rounded-[8px] text-muted transition-colors duration-120 ease-out hover:text-on-surface"
+            className="absolute top-1/2 right-1 grid size-8 -translate-y-1/2 place-items-center rounded-sm text-muted transition-colors duration-120 ease-out hover:text-on-surface"
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
           >
@@ -65,7 +65,7 @@ export function LoginForm({ next }: { next: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="group relative flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] bg-primary text-[14px] font-medium text-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_0_0_1px_var(--primary),0_1px_3px_rgb(0_0_0/0.2)] transition-[filter,opacity] duration-120 ease-out after:pointer-events-none after:absolute after:inset-0 after:rounded-[10px] after:bg-linear-to-b after:from-white/10 after:to-transparent hover:brightness-110 disabled:opacity-70"
+        className="group relative flex h-10 w-full items-center justify-center gap-1.5 rounded bg-primary text-[14px] font-medium text-on-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_0_0_1px_var(--primary),0_1px_3px_rgb(0_0_0/0.2)] transition-[filter,opacity] duration-120 ease-out after:pointer-events-none after:absolute after:inset-0 after:rounded after:bg-linear-to-b after:from-white/10 after:to-transparent hover:brightness-110 disabled:opacity-70"
       >
         {pending ? "Signing in…" : "Continue"}
         {pending ? null : (

@@ -32,6 +32,7 @@ export interface AppActions {
   setLinkPinned(linkId: string, pinned: boolean): Promise<void>;
   deleteLink(linkId: string): Promise<void>;
   setFolderColor(category: string, formData: FormData): Promise<void>;
+  setFolderPinned(category: string, pinned: boolean): Promise<void>;
 }
 
 /** Signed out: data lives in this browser, and server-only extras (site logos, custom icons) are off. */

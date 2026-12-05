@@ -1,13 +1,13 @@
 /**
- * Heading text in the pphat.me style: the last word in the sky → teal → green gradient
- * (as the blog's <Title>). A single word gets the gradient on its own.
+ * Editorial heading text: the last word set in serif italic, in the primary colour
+ * ("Find a note, jump to a *bookmark*"). A single word gets the accent on its own.
  */
 export function GradientTitle({ text }: { text: string }) {
   const i = text.trimEnd().lastIndexOf(" ");
-  if (i < 0) return <span className="text-gradient">{text}</span>;
+  if (i < 0) return <span className="type-accent">{text}</span>;
   return (
     <>
-      {text.slice(0, i)} <span className="text-gradient">{text.slice(i + 1)}</span>
+      {text.slice(0, i)} <span className="type-accent">{text.slice(i + 1)}</span>
     </>
   );
 }

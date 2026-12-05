@@ -14,7 +14,7 @@ export function EmptyState({
 }) {
   return (
     <div className={`empty-state ${className}`}>
-      <span className="icon-tile mb-2 size-10 rounded-xl">{icon}</span>
+      <span className="icon-tile mb-2 size-10">{icon}</span>
       <p className="font-semibold">{title}</p>
       {hint ? <p className="type-body-sm max-w-sm text-muted">{hint}</p> : null}
       {action ? <div className="mt-3">{action}</div> : null}

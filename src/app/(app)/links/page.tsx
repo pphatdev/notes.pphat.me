@@ -7,7 +7,7 @@ import { type Link as SavedLink, linkCategoriesSchema, linkListSchema } from "@/
 import { hasSession, loadWithSession } from "@/lib/session";
 import * as actions from "../actions";
 
-export const metadata: Metadata = { title: "Quick links" };
+export const metadata: Metadata = { title: "Bookmarks" };
 
 /** The API pages at 100; a personal link list is far below this cap. */
 const PAGE_SIZE = 100;

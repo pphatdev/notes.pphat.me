@@ -11,12 +11,12 @@ export const SEARCH_LIMIT = 12;
 /** Search with no query yet. */
 export function SearchStartView() {
   return (
-    <main className="mx-auto max-w-3xl space-y-6">
+    <main className="max-w-3xl space-y-6">
       <h1 className="type-display">
         <GradientTitle text="Search" />
       </h1>
       <Searchbar autoFocus />
-      <p className="text-muted">Search notes, links, domains, or #tags.</p>
+      <p className="text-muted">Search notes, bookmarks, domains, or #tags.</p>
     </main>
   );
 }
@@ -55,7 +55,7 @@ export function SearchView({
 
       {none ? (
         <div className="card px-6 py-12 text-center text-muted">
-          No matching notes or links.{" "}
+          No matching notes or bookmarks.{" "}
           <Link href="/search" prefetch={false} className="text-primary hover:underline">
             Clear search
           </Link>{" "}
@@ -71,11 +71,11 @@ export function SearchView({
         <section aria-labelledby="links-heading" className="space-y-3">
           <div className="flex items-baseline justify-between">
             <h2 id="links-heading" className="text-[22px] leading-7 font-bold tracking-tight">
-              Quick links
+              Bookmarks
             </h2>
             {linksTotal > SEARCH_LIMIT ? (
               <Link href={`/links?${new URLSearchParams({ q })}`} prefetch={false} className="type-label text-primary hover:underline">
-                All {linksTotal} links
+                All {linksTotal} bookmarks
               </Link>
             ) : null}
           </div>
@@ -99,7 +99,7 @@ export function SearchView({
               </Link>
             ) : null}
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
             {notes.map((note) => (
               <li key={note.id}>
                 <NoteCard note={note} timeZone={timeZone} actions={actions} />

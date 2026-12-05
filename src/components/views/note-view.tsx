@@ -8,7 +8,7 @@ import { NoteEditor } from "../note-editor";
 /** One note: back link, pin, delete, and the editor. */
 export function NoteView({ note, timeZone, actions }: { note: Note; timeZone: string; actions: AppActions }) {
   return (
-    <main className="mx-auto max-w-3xl space-y-4">
+    <main className="max-w-3xl space-y-4">
       <div className="flex items-center gap-2">
         <Link href="/notes" prefetch={false} className="btn-secondary pl-2">
           <ChevronLeftIcon />
@@ -38,7 +38,7 @@ export function NoteView({ note, timeZone, actions }: { note: Note; timeZone: st
             <p className="type-body-sm">Delete this note? This can’t be undone.</p>
             <button
               type="submit"
-              className="w-full rounded-full bg-error px-3 py-2 text-sm font-medium text-on-error transition-opacity duration-120 ease-out hover:opacity-90"
+              className="w-full rounded bg-error px-3 py-2 text-sm font-medium text-on-error transition-opacity duration-120 ease-out hover:opacity-90"
             >
               Delete note
             </button>

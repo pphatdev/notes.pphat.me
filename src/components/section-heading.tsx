@@ -1,35 +1,35 @@
-/** Home section heading: icon tile, title, a count badge (hidden at zero), and an optional aside. */
+/**
+ * Section heading: title and count on the left, optional controls on the right
+ * ("Quick notes 6 ········ Pinned notes stay first"). The count is hidden at zero.
+ */
 export function SectionHeading({
   id,
-  icon,
   title,
   count,
   countLabel,
-  className = "flex flex-wrap items-center gap-x-4 gap-y-2",
   children,
 }: {
   id: string;
-  icon: React.ReactNode;
   title: string;
   count?: number;
-  /** Screen-reader text for the badge, e.g. "open". */
+  /** Screen-reader text after the count, e.g. "open". */
   countLabel?: string;
-  className?: string;
   children?: React.ReactNode;
 }) {
   return (
-    <div className={className}>
-      <h2 id={id} className="flex items-center gap-3 text-[22px] leading-7 font-bold tracking-tight">
-        <span className="icon-tile">{icon}</span>
-        {title}
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="flex items-baseline gap-2.5">
+        <h2 id={id} className="type-headline">
+          {title}
+        </h2>
         {count ? (
-          <span className="count-badge tracking-normal">
+          <span className="count-badge">
             {count}
             {countLabel ? <span className="sr-only"> {countLabel}</span> : null}
           </span>
         ) : null}
-      </h2>
-      {children}
+      </div>
+      {children ? <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">{children}</div> : null}
     </div>
   );
 }

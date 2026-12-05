@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { useGuestActions } from "@/lib/guest/actions";
 import { dayTasks, findNote, inboxTasks, linkCategories, listLinks, listNotes } from "@/lib/guest/data";
 import { useGuestData } from "@/lib/guest/store";
-import { HOME_LINKS_SHOWN, HOME_NOTES_SHOWN, HomeView } from "../views/home-view";
+import { HOME_LINKS_LIMIT, HOME_NOTES_SHOWN, HomeView } from "../views/home-view";
 import { LinksView } from "../views/links-view";
 import { NOTES_PAGE_SIZE, NotesView } from "../views/notes-view";
 import { NoteView } from "../views/note-view";
@@ -26,16 +26,15 @@ export function GuestHome({ focus, linkCategory, today, timeZone }: { focus?: st
   const actions = useGuestActions();
   if (!data) return <Loading />;
 
-  const links = listLinks(data, { category: linkCategory, limit: HOME_LINKS_SHOWN });
+  const links = listLinks(data, { limit: HOME_LINKS_LIMIT });
   const categories = linkCategories(data);
   const notes = listNotes(data, { limit: HOME_NOTES_SHOWN });
   return (
     <HomeView
       data={{
         links: links.data,
-        linksTotal: links.pagination.total,
-        allLinksTotal: categories.reduce((n, c) => n + c.count, 0),
-        categories: categories.map((c) => c.name),
+        allLinksTotal: links.pagination.total,
+        categories,
         tasks: dayTasks(data, today),
         notes: notes.data,
         notesTotal: notes.pagination.total,

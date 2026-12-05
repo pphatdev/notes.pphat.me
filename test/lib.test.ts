@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { accessTokenMaxAge, githubStartUrl, isSameOrigin, safeNextPath } from "@/lib/auth-utils";
 import { addDays, dayLabel, isCalendarDate, longDay, relativeTime, shortDay, todayIn } from "@/lib/date";
-import { DEFAULT_FOLDER_STYLE, FOLDER_COLORS, folderStyle, isFolderColor } from "@/lib/folders";
+import { DEFAULT_FOLDER_STYLE, FOLDER_COLORS, folderMeta, folderStyle, isFolderColor, toFolders, UNCATEGORISED } from "@/lib/folders";
 import { faviconSrc, iconHost, linkIconSrc, monogramSvg, trustedTechLogo } from "@/lib/favicon";
 import { linkDisplayTitle, linkDomain, normalizeLinkInput, safeHref } from "@/lib/links";
 import { noteDisplayTitle, noteExcerpt, noteTags, withTags } from "@/lib/notes";
@@ -274,5 +274,47 @@ describe("isSameOrigin", () => {
     expect(isSameOrigin(null, "same-origin", "notes.pphat.me")).toBe(true);
     expect(isSameOrigin(null, "cross-site", "notes.pphat.me")).toBe(false);
     expect(isSameOrigin(null, null, "notes.pphat.me")).toBe(false);
+  });
+});
+
+describe("toFolders", () => {
+  const at = "2026-12-01T00:00:00.000Z";
+  const link = (id: string, category: string, pinned = false) => ({
+    id,
+    url: `https://${id}.test`,
+    title: id,
+    category,
+    pinned,
+    icon: { kind: "auto" as const },
+    createdAt: at,
+    updatedAt: at,
+  });
+
+  it("groups by folder A–Z, uncategorised last, keeping link order and colours", () => {
+    const folders = toFolders(
+      [link("a", "dev", true), link("b", ""), link("c", "Design"), link("d", "dev"), link("e", "  ")],
+      folderMeta([{ name: "dev", color: "violet" }]),
+    );
+    expect(folders.map((f) => f.name)).toEqual(["Design", "dev", UNCATEGORISED]);
+    expect(folders[1]).toMatchObject({ links: [{ id: "a" }, { id: "d" }], pinnedLinks: 1, color: "violet", pinned: false });
+    expect(folders[2]!.links.map((l) => l.id)).toEqual(["b", "e"]);
+    expect(folders[0]!.color).toBeNull();
+  });
+
+  it("lists pinned folders first, A–Z among themselves", () => {
+    const folders = toFolders(
+      [link("a", "Alpha"), link("b", "Beta"), link("c", "Zeta"), link("d", "Mid"), link("e", "")],
+      folderMeta([
+        { name: "Zeta", color: null, pinned: true },
+        { name: "Mid", color: null, pinned: true },
+      ]),
+    );
+    expect(folders.map((f) => [f.name, f.pinned])).toEqual([
+      ["Mid", true],
+      ["Zeta", true],
+      ["Alpha", false],
+      ["Beta", false],
+      [UNCATEGORISED, false],
+    ]);
   });
 });

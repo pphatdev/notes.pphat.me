@@ -1,3 +1,5 @@
+import type { Link } from "./schemas";
+
 /** Folder (link category) colours. Keys match the API's palette; classes are written out in
  * full so Tailwind sees them. `dark:` follows prefers-color-scheme, like the theme tokens. */
 
@@ -38,4 +40,48 @@ export function folderStyle(color: FolderColor | null | undefined): Omit<FolderS
 
 export function isFolderColor(value: unknown): value is FolderColor {
   return typeof value === "string" && (FOLDER_COLORS as readonly string[]).includes(value);
+}
+
+export const UNCATEGORISED = "Uncategorized";
+
+/** Per-folder settings from the API (or guest storage). */
+export interface FolderMeta {
+  color: FolderColor | null;
+  pinned: boolean;
+}
+
+export interface Folder {
+  name: string;
+  links: Link[];
+  /** How many of its links are pinned. */
+  pinnedLinks: number;
+  color: FolderColor | null;
+  /** The folder itself is pinned: listed first. */
+  pinned: boolean;
+}
+
+/** Index API categories by name. */
+export function folderMeta(categories: { name: string; color: FolderColor | null; pinned?: boolean }[]): Map<string, FolderMeta> {
+  return new Map(categories.map((c) => [c.name, { color: c.color, pinned: Boolean(c.pinned) }]));
+}
+
+/**
+ * Category folders: pinned folders first, then A–Z, with uncategorised links last.
+ * Links keep their order (pinned, then newest).
+ */
+export function toFolders(links: Link[], meta: Map<string, FolderMeta>): Folder[] {
+  const byName = new Map<string, Link[]>();
+  for (const link of links) {
+    const name = link.category.trim() || UNCATEGORISED;
+    byName.set(name, [...(byName.get(name) ?? []), link]);
+  }
+  const folders = [...byName.entries()].map(([name, items]): Folder => {
+    const m = meta.get(name);
+    return { name, links: items, pinnedLinks: items.filter((l) => l.pinned).length, color: m?.color ?? null, pinned: name !== UNCATEGORISED && Boolean(m?.pinned) };
+  });
+  return folders.sort(
+    (a, b) =>
+      Number(b.pinned) - Number(a.pinned) ||
+      (a.name === UNCATEGORISED ? 1 : b.name === UNCATEGORISED ? -1 : a.name.localeCompare(b.name, undefined, { sensitivity: "base" })),
+  );
 }

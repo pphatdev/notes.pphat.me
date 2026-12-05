@@ -26,7 +26,7 @@ export function TodayView({
   const done = day.length - open;
 
   return (
-    <main className="mx-auto max-w-3xl">
+    <main className="max-w-3xl">
       <section aria-labelledby="day-heading" className="space-y-6">
         <div className="flex items-end gap-4">
           <div className="min-w-0 flex-1">

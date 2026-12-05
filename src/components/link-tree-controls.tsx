@@ -12,7 +12,18 @@ const STORAGE_KEY = "notes.links.open";
  * Also makes the folder colour pickers (`details[data-picker]`) behave like popovers:
  * one open at a time, closed by an outside click, Escape, or choosing a colour.
  */
-export function LinkTreeControls({ treeId, forceOpen, showButtons = true }: { treeId: string; forceOpen: boolean; showButtons?: boolean }) {
+export function LinkTreeControls({
+  treeId,
+  forceOpen,
+  showButtons = true,
+  variant = "buttons",
+}: {
+  treeId: string;
+  forceOpen: boolean;
+  showButtons?: boolean;
+  /** `text`: quiet "Open all · Close all" links for the editorial home chapter. */
+  variant?: "buttons" | "text";
+}) {
   // Listeners sit on the document and look the tree up on each event: the tree only exists
   // once there's a link, and it can appear later without this component remounting.
   useEffect(() => {
@@ -75,6 +86,23 @@ export function LinkTreeControls({ treeId, forceOpen, showButtons = true }: { tr
   const setAll = (open: boolean) => {
     for (const d of document.querySelectorAll<HTMLDetailsElement>(`#${treeId} details[data-folder]`)) d.open = open;
   };
+
+  if (variant === "text") {
+    const TEXT = "text-[13px] font-medium text-muted transition-colors duration-120 ease-out hover:text-primary";
+    return (
+      <div className="flex items-center gap-2">
+        <button type="button" className={TEXT} onClick={() => setAll(true)}>
+          Open all
+        </button>
+        <span aria-hidden="true" className="text-border-strong">
+          ·
+        </span>
+        <button type="button" className={TEXT} onClick={() => setAll(false)}>
+          Close all
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center gap-1">

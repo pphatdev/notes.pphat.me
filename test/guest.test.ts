@@ -16,6 +16,7 @@ import {
   patchTask,
   removeLink,
   setFolderColor,
+  setFolderPinned,
 } from "@/lib/guest/data";
 import { IMPORT_MAX, importBatches, importPayloadSchema, withoutImported } from "@/lib/guest/import";
 import { parseCapture, parseFolderColor, parseNewLink, parseNewTask, parseNoteSave } from "@/lib/inputs";
@@ -44,6 +45,7 @@ describe("parseGuestData", () => {
       (d) => addTask(d, { title: "Task", dueDate: "2026-12-05" }, at(2), "t1"),
       (d) => addLink(d, { url: "https://hono.dev/", title: "Hono", category: "Dev" }, at(3), "l1"),
       (d) => setFolderColor(d, "Dev", "violet", at(4)),
+      (d) => setFolderPinned(d, "Dev", true, at(5)),
     );
     expect(parseGuestData(JSON.stringify(d))).toEqual(d);
   });
@@ -65,6 +67,7 @@ describe("parseGuestData", () => {
         { id: "xss", url: "javascript:alert(1)", title: "", category: "", pinned: false, createdAt: T0, updatedAt: T0 },
       ],
       folderColors: { Dev: "violet", Evil: "#f00", "": "red" },
+      folderPins: ["Dev", "Dev", "", 42, "x".repeat(41)],
     });
     const d = parseGuestData(raw);
     expect(d.notes.map((n) => n.id)).toEqual(["ok"]);
@@ -72,6 +75,11 @@ describe("parseGuestData", () => {
     expect(d.links.map((l) => l.id)).toEqual(["l"]);
     expect(d.links[0]!.icon).toEqual({ kind: "auto" });
     expect(d.folderColors).toEqual({ Dev: "violet" });
+    expect(d.folderPins).toEqual(["Dev"]);
+  });
+
+  it("reads data saved before folder pins existed", () => {
+    expect(parseGuestData(JSON.stringify({ savedAt: T0, notes: [], tasks: [], links: [], folderColors: {} })).folderPins).toEqual([]);
   });
 });
 
@@ -163,10 +171,18 @@ describe("guest links", () => {
   it("lists categories A–Z ignoring case, with colours", () => {
     const coloured = setFolderColor(d, "dev", "green", at(4));
     expect(linkCategories(coloured)).toEqual([
-      { name: "Design", count: 1, color: null },
-      { name: "dev", count: 1, color: "green" },
+      { name: "Design", count: 1, color: null, pinned: false },
+      { name: "dev", count: 1, color: "green", pinned: false },
     ]);
     expect(linkCategories(setFolderColor(coloured, "dev", null, at(5)))[1]!.color).toBeNull();
+  });
+
+  it("pins and unpins folders, only ones with links", () => {
+    const pinned = setFolderPinned(setFolderPinned(d, "dev", true, at(4)), "dev", true, at(5));
+    expect(pinned.folderPins).toEqual(["dev"]);
+    expect(linkCategories(pinned).find((c) => c.name === "dev")!.pinned).toBe(true);
+    expect(setFolderPinned(pinned, "dev", false, at(6)).folderPins).toEqual([]);
+    expect(setFolderPinned(d, "Nope", true, at(4))).toBe(d);
   });
 
   it("ignores a colour for a folder with no links", () => {
@@ -224,6 +240,10 @@ describe("import batches", () => {
     const rest = withoutImported(d, batch!, at(10));
     expect(hasGuestData(rest)).toBe(false);
     expect(withoutImported(d, { ...batch!, colors: false }, at(10)).folderColors).toEqual({ Dev: "violet" });
+    // Folder pins aren't imported; they go once their folder has no links left here.
+    const pinned = setFolderPinned(d, "Dev", true, at(6));
+    expect(withoutImported(pinned, batch!, at(10)).folderPins).toEqual([]);
+    expect(withoutImported(pinned, { ...batch!, ids: { ...batch!.ids, links: [] } }, at(10)).folderPins).toEqual(["Dev"]);
   });
 
   it("has nothing to send for empty data", () => {

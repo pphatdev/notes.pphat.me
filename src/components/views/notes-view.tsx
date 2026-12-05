@@ -81,7 +81,7 @@ export function NotesView({
       </div>
 
       {notes.length ? (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3">
           {notes.map((note) => (
             <li key={note.id}>
               <NoteCard note={note} timeZone={timeZone} actions={actions} />

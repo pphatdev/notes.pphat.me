@@ -18,6 +18,7 @@ import {
 } from "@/lib/inputs";
 import { type ImportPayload, type ImportResult, importPayloadSchema, importResultSchema } from "@/lib/guest/import";
 import {
+  LINK_CATEGORY_MAX,
   LINK_ICON_MAX_BYTES,
   linkCategoriesSchema,
   linkSchema,
@@ -185,6 +186,16 @@ export async function setFolderColor(category: string, formData: FormData): Prom
   const body = parseFolderColor(category, formData);
   await runWithSession(() => api("/links/categories", linkCategoriesSchema, { method: "PATCH", body }));
   revalidatePath("/links");
+  revalidatePath("/");
+}
+
+/** Pin or unpin a folder: pinned folders are listed first. */
+export async function setFolderPinned(category: string, pinned: boolean): Promise<void> {
+  const name = category.trim().slice(0, LINK_CATEGORY_MAX);
+  if (!name) return;
+  await runWithSession(() => api("/links/categories", linkCategoriesSchema, { method: "PATCH", body: { name, pinned: pinned === true } }));
+  revalidatePath("/links");
+  revalidatePath("/");
 }
 
 // ---------------------------------------------------------------- import

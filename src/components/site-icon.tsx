@@ -18,7 +18,7 @@ export function SiteIcon({
   remote?: boolean;
 }) {
   const src = remote ? linkIconSrc(link) : null;
-  const tile = { xs: "size-5 rounded-md", sm: "size-8 rounded-lg", md: "size-10 rounded-lg", lg: "size-14 rounded-xl" }[size];
+  const tile = { xs: "size-5 rounded-sm", sm: "size-8 rounded", md: "size-10 rounded", lg: "size-14 rounded-md" }[size];
   const img = { xs: "size-3.5", sm: "size-4", md: "size-5", lg: "size-8" }[size];
 
   return (

@@ -30,7 +30,7 @@ export function NoteCard({
     >
       <div className="flex items-start gap-3">
         <h3 className="type-title min-w-0 flex-1 truncate">
-          <Link href={`/notes/${note.id}`} prefetch={false} className="outline-none after:absolute after:inset-0 after:rounded-[20px]">
+          <Link href={`/notes/${note.id}`} prefetch={false} className="outline-none after:absolute after:inset-0 after:rounded-md">
             {noteDisplayTitle(note)}
           </Link>
         </h3>

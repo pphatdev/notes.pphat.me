@@ -148,11 +148,14 @@ export function withoutImported(d: GuestData, batch: ImportBatch, now: string): 
   const notes = new Set(batch.ids.notes);
   const tasks = new Set(batch.ids.tasks);
   const links = new Set(batch.ids.links);
+  const remaining = d.links.filter((l) => !links.has(l.id));
   return {
     savedAt: now,
     notes: d.notes.filter((n) => !notes.has(n.id)),
     tasks: d.tasks.filter((t) => !tasks.has(t.id)),
-    links: d.links.filter((l) => !links.has(l.id)),
+    links: remaining,
     folderColors: batch.colors ? {} : d.folderColors,
+    // The API import has no folder pins: keep pins only for folders still in this browser.
+    folderPins: d.folderPins.filter((name) => remaining.some((l) => l.category === name)),
   };
 }

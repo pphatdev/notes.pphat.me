@@ -11,7 +11,7 @@ import { LINK_ICON_MAX_BYTES, linkSchema, techStackListSchema } from "@/lib/sche
 import { hasSession, loadWithSession } from "@/lib/session";
 import { setLinkIcon } from "../../../actions";
 
-export const metadata: Metadata = { title: "Link icon" };
+export const metadata: Metadata = { title: "Bookmark icon" };
 
 const ERRORS: Record<string, string> = {
   missing: "Choose an image to upload.",
@@ -40,14 +40,14 @@ export default async function LinkIconPage({
       <main className="card mx-auto max-w-lg space-y-3 p-6">
         <h1 className="type-headline">Custom icons need an account</h1>
         <p className="text-on-surface-variant">
-          Signed out, links show their first letter. Sign in to use site logos, tech stack logos or your own image.
+          Signed out, bookmarks show their first letter. Sign in to use site logos, tech stack logos or your own image.
         </p>
         <div className="flex gap-2">
           <Link href="/login" prefetch={false} className="btn-primary">
             Sign in
           </Link>
           <Link href="/links" prefetch={false} className="btn-secondary">
-            Back to links
+            Back to bookmarks
           </Link>
         </div>
       </main>
@@ -76,11 +76,11 @@ export default async function LinkIconPage({
   const errorText = error ? ERRORS[error] : undefined;
 
   return (
-    <main className="mx-auto max-w-3xl space-y-8">
+    <main className="max-w-3xl space-y-8">
       <div className="flex items-center gap-2">
         <Link href="/links" prefetch={false} className="btn-secondary pl-2">
           <ChevronLeftIcon />
-          Quick links
+          Bookmarks
         </Link>
       </div>
 
@@ -93,7 +93,7 @@ export default async function LinkIconPage({
       </header>
 
       {errorText ? (
-        <p role="alert" className="rounded-lg bg-error-container px-4 py-3 text-on-error-container">
+        <p role="alert" className="rounded-md bg-error-container px-4 py-3 text-on-error-container">
           {errorText}
         </p>
       ) : null}
@@ -106,7 +106,7 @@ export default async function LinkIconPage({
 
         <form action={choose} className="card flex items-center gap-4 p-4">
           <input type="hidden" name="mode" value="auto" />
-          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-lg border border-border-subtle bg-white">
+          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded border border-border-subtle bg-white">
             {favicon ? (
               // eslint-disable-next-line @next/next/no-img-element -- tiny same-origin icon
               <img src={favicon} alt="" width={20} height={20} className="size-5" />
@@ -136,7 +136,7 @@ export default async function LinkIconPage({
               type="file"
               required
               accept="image/png,image/jpeg,image/gif,image/webp,image/x-icon,image/vnd.microsoft.icon,.ico"
-              className="type-body-sm min-w-0 flex-1 file:mr-3 file:rounded-lg file:border file:border-border-subtle file:bg-surface-low file:px-3 file:py-1.5 file:text-sm file:font-medium"
+              className="type-body-sm min-w-0 flex-1 file:mr-3 file:rounded file:border file:border-border-subtle file:bg-surface-low file:px-3 file:py-1.5 file:text-sm file:font-medium"
             />
             <button type="submit" className="btn-primary">
               Upload
@@ -175,7 +175,7 @@ export default async function LinkIconPage({
                         selected ? "border-primary shadow-[0_0_0_3px_var(--focus-ring)]" : ""
                       }`}
                     >
-                      <span aria-hidden="true" className="grid size-10 place-items-center rounded-lg border border-border-subtle bg-white">
+                      <span aria-hidden="true" className="grid size-10 place-items-center rounded border border-border-subtle bg-white">
                         {/* eslint-disable-next-line @next/next/no-img-element -- logos from the owner's site (img-src) */}
                         <img src={trustedTechLogo(t.logoUrl)!} alt="" width={24} height={24} loading="lazy" decoding="async" className="size-6 object-contain" />
                       </span>

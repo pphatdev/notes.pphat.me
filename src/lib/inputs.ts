@@ -84,4 +84,4 @@ export function parseFolderColor(category: string, formData: FormData): { name: 
   return { name, color: isFolderColor(value) ? value : null };
 }
 
-export const DUPLICATE_LINK_ERROR = "You already saved this link.";
+export const DUPLICATE_LINK_ERROR = "You already saved this bookmark.";

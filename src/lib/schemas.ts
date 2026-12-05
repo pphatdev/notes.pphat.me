@@ -85,6 +85,8 @@ export const linkCategoriesSchema = z.object({
       count: z.number(),
       // Unknown or missing (older API) → default colour.
       color: z.enum(FOLDER_COLORS).nullable().catch(null).default(null),
+      // Missing (older API) → not pinned.
+      pinned: z.boolean().catch(false).default(false),
     }),
   ),
 });

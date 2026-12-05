@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { GradientTitle } from "@/components/gradient-title";
 import { GitHubIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { safeNextPath } from "@/lib/auth-utils";
@@ -15,24 +16,21 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <main className="relative isolate flex min-h-dvh items-center justify-center px-4 py-12">
-      <div
-        aria-hidden="true"
-        className="grid-backdrop fixed inset-0 h-auto opacity-70 [mask-image:radial-gradient(520px_400px_at_50%_45%,black,transparent)] [-webkit-mask-image:radial-gradient(520px_400px_at_50%_45%,black,transparent)]"
-      />
-
       {/* Auth card: a raised body sitting in a muted shell whose bottom strip holds the secondary action. */}
-      <div className="enter w-full max-w-[400px] rounded-2xl border border-border-subtle bg-surface-low shadow-[0_24px_48px_-12px_rgb(0_0_0/0.18),0_4px_12px_-4px_rgb(0_0_0/0.08)]">
-        <div className="-m-px rounded-2xl border border-border-subtle bg-surface-lowest px-8 py-9 shadow-[0_1px_2px_rgb(0_0_0/0.06)] sm:px-10">
+      <div className="enter w-full max-w-[400px] rounded-md border border-border-subtle bg-surface-low shadow-[0_24px_48px_-12px_rgb(0_0_0/0.18),0_4px_12px_-4px_rgb(0_0_0/0.08)]">
+        <div className="-m-px rounded-md border border-border-subtle bg-surface-lowest px-8 py-9 shadow-[0_1px_2px_rgb(0_0_0/0.06)] sm:px-10">
           <div className="mb-8 text-center">
-            <Link href="/" prefetch={false} className="mx-auto mb-5 inline-flex rounded-[10px]" aria-label="Index home">
+            <Link href="/" prefetch={false} className="mx-auto mb-5 inline-flex rounded" aria-label="Index home">
               <Logo size={36} />
             </Link>
-            <h1 className="text-[17px] leading-6 font-bold tracking-tight">Sign in to Daily notes</h1>
-            <p className="mt-1 text-[13px] leading-5 text-on-surface-variant">Welcome back! Please sign in to continue</p>
+            <h1 className="type-headline">
+              Sign in to <GradientTitle text="Daily notes" />
+            </h1>
+            <p className="mt-1.5 text-[13px] leading-5 text-on-surface-variant">Welcome back! Please sign in to continue</p>
           </div>
           <a
             href={`/auth/github?${new URLSearchParams({ next })}`}
-            className="flex h-10 w-full items-center justify-center gap-2.5 rounded-[10px] border border-border-subtle bg-surface-lowest text-[14px] font-medium text-on-surface shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition-colors duration-120 ease-out hover:bg-surface-low"
+            className="flex h-10 w-full items-center justify-center gap-2.5 rounded border border-border-subtle bg-surface-lowest text-[14px] font-medium text-on-surface shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition-colors duration-120 ease-out hover:bg-surface-low"
           >
             <GitHubIcon />
             Continue with GitHub
@@ -52,7 +50,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Link href="/" prefetch={false} className="font-medium text-primary hover:underline">
             Continue without one
           </Link>
-          <p className="mt-0.5 text-[12px] text-muted">Notes, tasks and links stay in this browser.</p>
+          <p className="mt-0.5 text-[12px] text-muted">Notes, tasks and bookmarks stay in this browser.</p>
         </div>
       </div>
     </main>

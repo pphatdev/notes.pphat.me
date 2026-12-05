@@ -1,5 +1,5 @@
 import { GuestHome } from "@/components/guest/guest-pages";
-import { HOME_LINKS_SHOWN, HOME_NOTES_SHOWN, HomeView } from "@/components/views/home-view";
+import { HOME_LINKS_LIMIT, HOME_NOTES_SHOWN, HomeView } from "@/components/views/home-view";
 import { api } from "@/lib/api";
 import { appTimeZone } from "@/lib/config";
 import { todayIn } from "@/lib/date";
@@ -21,12 +21,10 @@ export default async function HomePage({
     return <GuestHome focus={focus} linkCategory={linkCategory} today={today} timeZone={timeZone} />;
   }
 
-  const linkQuery = new URLSearchParams({ limit: String(HOME_LINKS_SHOWN) });
-  if (linkCategory) linkQuery.set("category", linkCategory);
 
   const [links, categories, notes, tasks] = await loadWithSession(linkCategory ? `/?lc=${encodeURIComponent(linkCategory)}` : "/", () =>
     Promise.all([
-      api(`/links?${linkQuery}`, linkListSchema),
+      api(`/links?limit=${HOME_LINKS_LIMIT}`, linkListSchema),
       api("/links/categories", linkCategoriesSchema),
       api(`/notes?limit=${HOME_NOTES_SHOWN}`, noteListSchema),
       api(`/tasks?date=${today}`, taskListSchema),
@@ -37,9 +35,8 @@ export default async function HomePage({
     <HomeView
       data={{
         links: links.data,
-        linksTotal: links.pagination.total,
-        allLinksTotal: categories.data.reduce((n, c) => n + c.count, 0),
-        categories: categories.data.map((c) => c.name),
+        allLinksTotal: links.pagination.total,
+        categories: categories.data,
         tasks: tasks.data,
         notes: notes.data,
         notesTotal: notes.pagination.total,

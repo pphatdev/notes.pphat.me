@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { AppActions } from "@/lib/app-actions";
+import { FOLDER_STYLES, type FolderColor, folderMeta, toFolders, UNCATEGORISED } from "@/lib/folders";
 import { DEFAULT_TAGS, noteTags } from "@/lib/notes";
 import type { Link as SavedLink, Note, Task } from "@/lib/schemas";
 import { EmptyState } from "../empty-state";
-import { ArrowRightIcon, CalendarCheckIcon, CheckIcon, LinkIcon, NotebookIcon, PlusIcon } from "../icons";
+import { ArrowRightIcon, CheckIcon, LinkIcon, PinIcon, PlusIcon } from "../icons";
 import { NoteCapture } from "../note-capture";
 import { NoteCard } from "../note-card";
 import { QuickLinkCard } from "../quick-link-card";
@@ -12,18 +13,22 @@ import { SectionHeading } from "../section-heading";
 import { TaskItem } from "../task-item";
 import { GradientTitle } from "../gradient-title";
 
-export const HOME_LINKS_SHOWN = 8;
+/** Home loads enough bookmarks to filter by folder; the API caps one page at 100. */
+export const HOME_LINKS_LIMIT = 100;
+/** Three rows of the 4-column grid. */
+const HOME_LINKS_SHOWN = 12;
+/** Bookmark grid: 1 column on phones, 2 on tablets, 4 on the 960px column. */
+const GRID = "grid gap-3 sm:grid-cols-2 lg:grid-cols-4";
 export const HOME_NOTES_SHOWN = 9;
 const TASKS_SHOWN = 5;
 
 export interface HomeData {
-  /** Up to HOME_LINKS_SHOWN links (in `linkCategory` when set). */
+  /** Up to HOME_LINKS_LIMIT links, pinned first, then newest. */
   links: SavedLink[];
-  /** Links matching the current chip. */
-  linksTotal: number;
   /** All links. */
   allLinksTotal: number;
-  categories: string[];
+  /** Folder colours and pins. */
+  categories: { name: string; color: FolderColor | null; pinned?: boolean }[];
   /** Today's day view. */
   tasks: Task[];
   /** Up to HOME_NOTES_SHOWN notes. */
@@ -31,7 +36,7 @@ export interface HomeData {
   notesTotal: number;
 }
 
-/** Home: spotlight search, quick links, today's tasks, quick notes. Signed in or out. */
+/** Home: spotlight search, bookmarks filtered by folder, today's tasks, quick notes. Signed in or out. */
 export function HomeView({
   data,
   actions,
@@ -49,9 +54,11 @@ export function HomeView({
   today: string;
   timeZone: string;
 }) {
-  const chipCategories = [...data.categories];
-  if (linkCategory && !chipCategories.includes(linkCategory)) chipCategories.push(linkCategory);
-  chipCategories.sort((a, b) => a.localeCompare(b));
+  // Folder chips: pinned folders first, then A–Z. Uncategorised links show under "All" only.
+  const folders = toFolders(data.links, folderMeta(data.categories)).filter((f) => f.name !== UNCATEGORISED);
+  const active = folders.find((f) => f.name === linkCategory)?.name;
+  // Pinned bookmarks first, then newest (the API's order).
+  const shown = active ? data.links.filter((l) => l.category.trim() === active) : data.links;
 
   const captureTags = [...new Set([...data.notes.flatMap((n) => noteTags(n.content)), ...DEFAULT_TAGS])].slice(0, 6);
   // Newest first on home, so a task added here is always visible; /today keeps the planner order.
@@ -64,69 +71,64 @@ export function HomeView({
   );
 
   return (
-    <main className="space-y-14">
-      {/* ------------------------------------------------ spotlight */}
-      <section className="mx-auto max-w-3xl pt-2 text-center sm:pt-6">
+    <main className="space-y-16">
+      {/* ------------------------------------------------ title */}
+      <section className="text-center">
         <p className="eyebrow mb-5">
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
           {todayLabel}
           {open ? (
             <>
-              <span aria-hidden="true" className="text-border-strong">/</span>
+              <span aria-hidden="true">·</span>
               {open} open {open === 1 ? "task" : "tasks"}
             </>
           ) : null}
         </p>
-        <h1 className="type-display text-balance sm:text-[52px] sm:leading-[60px]">
-          <GradientTitle text="Find a note, jump to a link" />
+        <h1 className="type-display text-balance sm:text-[56px] sm:leading-[60px]">
+          <GradientTitle text="Find a note, jump to a bookmark" />
         </h1>
-        <p className="mt-3 text-on-surface-variant">
-          Search across your saved links and quick notes, or capture a thought below.
+        <p className="mx-auto mt-3 max-w-xl text-[15px] leading-6 text-pretty text-on-surface-variant">
+          Search across your saved bookmarks and notes, or capture a thought below.
         </p>
-        <div className="mt-7 text-left">
+        <div className="mx-auto mt-8 max-w-2xl text-left">
           <Searchbar autoFocus={focus === "search"} />
         </div>
       </section>
 
-      {/* ------------------------------------------------ quick links */}
+      {/* ------------------------------------------------ bookmarks */}
       <section aria-labelledby="links-heading" className="space-y-4">
-        <SectionHeading
-          id="links-heading"
-          icon={<LinkIcon />}
-          title="Quick links"
-          count={data.linksTotal}
-          className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6"
-        >
-          {chipCategories.length ? (
-            // One scrolling row; ml-auto right-aligns it until it overflows, then it starts at the left edge.
-            <nav aria-label="Link categories" className="scroll-rail -mx-4 min-w-0 px-4 py-1 sm:mx-0 sm:flex-1 sm:px-1">
-              <ul className="ml-auto flex w-max gap-2">
-                <li>
-                  <Link href="/" prefetch={false} scroll={false} className="chip h-8 px-3.5" aria-current={!linkCategory ? "page" : undefined}>
-                    All
-                  </Link>
-                </li>
-                {chipCategories.map((c) => (
-                  <li key={c}>
-                    <Link
-                      href={`/?lc=${encodeURIComponent(c)}`}
-                      prefetch={false}
-                      scroll={false}
-                      className="chip h-8 px-3.5 whitespace-nowrap"
-                      aria-current={linkCategory === c ? "page" : undefined}
-                    >
-                      {c}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+        <SectionHeading id="links-heading" title="Bookmarks" count={data.allLinksTotal}>
+          {folders.length ? (
+            // Plain links (?lc=), so filtering works before hydration. Pinned folders come first.
+            <nav aria-label="Bookmark folders" className="flex flex-wrap gap-1.5">
+              <Link href="/#links-heading" prefetch={false} aria-current={active ? undefined : "page"} className="chip h-8 px-3">
+                All
+              </Link>
+              {folders.map((folder) => (
+                <Link
+                  key={folder.name}
+                  href={`/?lc=${encodeURIComponent(folder.name)}#links-heading`}
+                  prefetch={false}
+                  aria-current={active === folder.name ? "page" : undefined}
+                  className="chip h-8 px-3"
+                >
+                  {folder.pinned ? (
+                    <>
+                      <PinIcon className="size-3 shrink-0" />
+                      <span className="sr-only">Pinned:</span>
+                    </>
+                  ) : folder.color ? (
+                    <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${FOLDER_STYLES[folder.color].swatch}`} />
+                  ) : null}
+                  <span className="max-w-[14ch] truncate">{folder.name}</span>
+                </Link>
+              ))}
             </nav>
           ) : null}
         </SectionHeading>
 
-        {data.links.length ? (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {data.links.map((link) => (
+        {shown.length ? (
+          <ul className={GRID}>
+            {shown.slice(0, HOME_LINKS_SHOWN).map((link) => (
               <li key={link.id}>
                 <QuickLinkCard link={link} guest={guest} />
               </li>
@@ -135,27 +137,38 @@ export function HomeView({
         ) : (
           <EmptyState
             icon={<LinkIcon className="size-5" />}
-            title={linkCategory ? `No links in ${linkCategory}` : "No quick links yet"}
-            hint="Save the pages you open every day. They show up here as cards, one click away."
+            title="No bookmarks yet"
+            hint="Save the pages you open every day. They show up here, one click away."
             action={
               <Link href="/links?focus=link" prefetch={false} className="btn-secondary">
                 <PlusIcon />
-                Add a link
+                Add a bookmark
               </Link>
             }
           />
         )}
-        {data.linksTotal > HOME_LINKS_SHOWN || data.allLinksTotal > HOME_LINKS_SHOWN ? (
-          <Link href="/links" prefetch={false} className="type-label inline-flex items-center gap-1 text-primary hover:underline">
-            Manage quick links <ArrowRightIcon className="size-3.5" />
+        {data.allLinksTotal ? (
+          <Link
+            href={active ? `/links?category=${encodeURIComponent(active)}` : "/links"}
+            prefetch={false}
+            className="type-label inline-flex items-center gap-1 text-primary hover:underline"
+          >
+            {active
+              ? shown.length > HOME_LINKS_SHOWN
+                ? `All ${shown.length} in ${active}`
+                : `Open ${active}`
+              : data.allLinksTotal > HOME_LINKS_SHOWN
+                ? `All ${data.allLinksTotal} bookmarks`
+                : "Manage bookmarks"}{" "}
+            <ArrowRightIcon className="size-3.5" />
           </Link>
         ) : null}
       </section>
 
       {/* ------------------------------------------------ today */}
       <section aria-labelledby="today-heading" className="space-y-4">
-        <SectionHeading id="today-heading" icon={<CalendarCheckIcon />} title="Today" count={open} countLabel="open">
-          <Link href="/today" prefetch={false} className="type-label ml-auto inline-flex items-center gap-1 text-on-surface-variant hover:text-primary">
+        <SectionHeading id="today-heading" title="Today" count={open} countLabel="open">
+          <Link href="/today" prefetch={false} className="type-label inline-flex items-center gap-1 text-on-surface-variant hover:text-primary">
             Plan other days <ArrowRightIcon className="size-3.5" />
           </Link>
         </SectionHeading>
@@ -185,7 +198,7 @@ export function HomeView({
             </ul>
           ) : (
             <div className="flex flex-col items-center gap-1 px-4 py-8 text-center">
-              <span className="icon-tile mb-2 rounded-full">
+              <span className="icon-tile mb-2">
                 <CheckIcon />
               </span>
               <p className="font-medium">{data.tasks.length ? "All done for today" : "Nothing planned for today"}</p>
@@ -213,8 +226,8 @@ export function HomeView({
 
       {/* ------------------------------------------------ quick notes */}
       <section aria-labelledby="notes-heading" className="space-y-4">
-        <SectionHeading id="notes-heading" icon={<NotebookIcon />} title="Quick notes" count={data.notesTotal}>
-          <span className="type-label ml-auto text-muted">Pinned notes stay first</span>
+        <SectionHeading id="notes-heading" title="Quick notes" count={data.notesTotal}>
+          <span className="type-label text-muted">Pinned notes stay first</span>
         </SectionHeading>
 
         <NoteCapture tags={captureTags} autoFocus={focus === "note"} action={actions.captureNote} />
@@ -228,7 +241,7 @@ export function HomeView({
             ))}
           </ul>
         ) : null}
-        {data.notesTotal > HOME_NOTES_SHOWN ? (
+        {data.notesTotal ? (
           <Link href="/notes" prefetch={false} className="type-label inline-flex items-center gap-1 text-primary hover:underline">
             All {data.notesTotal} notes <ArrowRightIcon className="size-3.5" />
           </Link>

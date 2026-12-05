@@ -83,15 +83,15 @@ export function LinkRow({
               <button
                 type="submit"
                 className={`btn-icon ${link.pinned ? "text-accent" : ""}`}
-                aria-label={link.pinned ? "Unpin link" : "Pin link"}
-                title={link.pinned ? "Unpin link" : "Pin link"}
+                aria-label={link.pinned ? "Unpin bookmark" : "Pin bookmark"}
+                title={link.pinned ? "Unpin bookmark" : "Pin bookmark"}
               >
                 <PinIcon />
               </button>
             </form>
 
             <details className="relative">
-              <summary className="btn-icon cursor-pointer list-none [&::-webkit-details-marker]:hidden" aria-label="Edit link" title="Edit link">
+              <summary className="btn-icon cursor-pointer list-none [&::-webkit-details-marker]:hidden" aria-label="Edit bookmark" title="Edit bookmark">
                 <PencilIcon />
               </summary>
               <form
@@ -123,8 +123,8 @@ export function LinkRow({
             <details className="relative">
               <summary
                 className="btn-icon cursor-pointer list-none hover:text-error [&::-webkit-details-marker]:hidden"
-                aria-label="Delete link"
-                title="Delete link"
+                aria-label="Delete bookmark"
+                title="Delete bookmark"
               >
                 <TrashIcon />
               </summary>
@@ -132,10 +132,10 @@ export function LinkRow({
                 action={actions.deleteLink.bind(null, link.id)}
                 className="card enter absolute right-0 z-10 mt-2 w-56 space-y-3 p-3 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.18)]"
               >
-                <p className="type-body-sm">Delete this link?</p>
+                <p className="type-body-sm">Delete this bookmark?</p>
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-error px-3 py-2 text-sm font-medium text-on-error transition-opacity duration-120 ease-out hover:opacity-90"
+                  className="w-full rounded bg-error px-3 py-2 text-sm font-medium text-on-error transition-opacity duration-120 ease-out hover:opacity-90"
                 >
                   Delete link
                 </button>

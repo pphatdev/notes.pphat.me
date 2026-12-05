@@ -31,9 +31,11 @@ export interface GuestData {
   links: Link[];
   /** Folder (category) → colour; only overrides are stored. */
   folderColors: Record<string, FolderColor>;
+  /** Pinned folder (category) names. */
+  folderPins: string[];
 }
 
-export const EMPTY_GUEST_DATA: GuestData = Object.freeze({ savedAt: "", notes: [], tasks: [], links: [], folderColors: {} }) as GuestData;
+export const EMPTY_GUEST_DATA: GuestData = Object.freeze({ savedAt: "", notes: [], tasks: [], links: [], folderColors: {}, folderPins: [] }) as GuestData;
 
 // ---------------------------------------------------------------- reading
 
@@ -97,12 +99,17 @@ export function parseGuestData(raw: string | null): GuestData {
     }
   }
 
+  const folderPins = Array.isArray(v.folderPins)
+    ? [...new Set(v.folderPins.filter((n): n is string => typeof n === "string" && n.trim() !== "" && n.length <= LINK_CATEGORY_MAX))]
+    : [];
+
   return {
     savedAt: typeof v.savedAt === "string" ? v.savedAt : "",
     notes: items(v.notes, storedNote),
     tasks: items(v.tasks, storedTask),
     links: items(v.links, storedLink).map((l) => ({ ...l, icon: { kind: "auto" as const } })),
     folderColors,
+    folderPins,
   };
 }
 
@@ -153,13 +160,13 @@ export function listLinks(d: GuestData, { search, category, page = 1, limit = 10
   return paginate(rows, page, limit);
 }
 
-/** Non-empty categories with counts and colours, A–Z ignoring case (API: links/categories). */
-export function linkCategories(d: GuestData): { name: string; count: number; color: FolderColor | null }[] {
+/** Non-empty categories with counts, colours and pins, A–Z ignoring case (API: links/categories). */
+export function linkCategories(d: GuestData): { name: string; count: number; color: FolderColor | null; pinned: boolean }[] {
   const counts = new Map<string, number>();
   for (const l of d.links) if (l.category) counts.set(l.category, (counts.get(l.category) ?? 0) + 1);
   return [...counts.entries()]
     .sort(([a], [b]) => a.toLowerCase().localeCompare(b.toLowerCase()))
-    .map(([name, count]) => ({ name, count, color: d.folderColors[name] ?? null }));
+    .map(([name, count]) => ({ name, count, color: d.folderColors[name] ?? null, pinned: d.folderPins.includes(name) }));
 }
 
 const taskOrder = (a: GuestTask, b: GuestTask) =>
@@ -282,4 +289,11 @@ export function setFolderColor(d: GuestData, name: string, color: FolderColor | 
   if (color) folderColors[name] = color;
   else delete folderColors[name];
   return stamp(d, now, { folderColors });
+}
+
+/** Pin or unpin a folder. Ignored for a folder with no links (API: 404). */
+export function setFolderPinned(d: GuestData, name: string, pinned: boolean, now: string): GuestData {
+  if (!d.links.some((l) => l.category === name)) return d;
+  const rest = d.folderPins.filter((n) => n !== name);
+  return stamp(d, now, { folderPins: pinned ? [...rest, name] : rest });
 }

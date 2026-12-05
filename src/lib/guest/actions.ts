@@ -24,6 +24,7 @@ import {
   removeNote,
   removeTask,
   setFolderColor,
+  setFolderPinned,
 } from "./data";
 import { GuestStorageError, getGuestSnapshot, updateGuest } from "./store";
 
@@ -114,6 +115,10 @@ export function useGuestActions(): AppActions {
       async setFolderColor(category, formData) {
         const { name, color } = parseFolderColor(category, formData);
         updateGuest((d) => setFolderColor(d, name, color, now()));
+      },
+      async setFolderPinned(category, pinned) {
+        const name = category.trim();
+        updateGuest((d) => setFolderPinned(d, name, pinned, now()));
       },
     }),
     [router],

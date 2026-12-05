@@ -66,7 +66,7 @@ export function AddLinkForm({
           ))}
         </datalist>
         <button type="submit" disabled={pending} className="btn-primary">
-          {pending ? "Adding…" : "Add link"}
+          {pending ? "Adding…" : "Add bookmark"}
         </button>
       </div>
       {state.error ? (
