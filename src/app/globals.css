@@ -1,76 +1,77 @@
 @import "tailwindcss";
 
 /*
- * "Index — Personal Desk" design system.
- * Warm stone paper, white cards with hairline borders, deep crimson primary,
- * warm ochre for pins and shortcut cues, sage-teal tertiary. Tonal layering
- * instead of shadows. Tokens switch with prefers-color-scheme.
+ * "Index — Personal Desk" layout, in the pphat.me blog palette:
+ * deep teal primary (blog hsl(163 96% 25%)), zinc neutrals, white / slate
+ * backgrounds, cyan for category tags, red for destructive, amber only for
+ * overdue warnings. Tonal layering instead of shadows. Tokens switch with
+ * prefers-color-scheme. Dark primary is lighter so text keeps AA contrast.
  */
 
 :root {
-  --primary: #780026;
+  --primary: #037d5a;
   --on-primary: #ffffff;
-  --primary-container: #9f1239;
-  --on-primary-container: #ffadb6;
-  --secondary: #805600;
-  --secondary-container: #feb63c;
-  --on-secondary-container: #6e4900;
-  --tertiary: #004231;
-  --tertiary-container: #005c45;
-  --on-tertiary-container: #88d2b5;
-  --error: #ba1a1a;
+  --primary-container: #059669;
+  --on-primary-container: #a7f3d0;
+  --secondary: #b45309;
+  --secondary-container: #fcd34d;
+  --on-secondary-container: #78350f;
+  --tertiary: #0e7490;
+  --tertiary-container: #155e75;
+  --on-tertiary-container: #a5f3fc;
+  --error: #dc2626;
   --on-error: #ffffff;
-  --error-container: #ffdad6;
-  --on-error-container: #93000a;
-  --accent: #ca8a04;
+  --error-container: #fee2e2;
+  --on-error-container: #991b1b;
+  --accent: #037d5a;
 
-  --background: #faf9f7;
-  --surface: #faf9f7;
+  --background: #ffffff;
+  --surface: #ffffff;
   --surface-lowest: #ffffff;
-  --surface-low: #f4f3f1;
-  --surface-container: #efeeec;
-  --surface-high: #e9e8e6;
-  --surface-highest: #e3e2e0;
-  --on-surface: #1a1c1b;
-  --on-surface-variant: #594143;
-  --muted: #6f6a68;
-  --outline: #8c7072;
-  --border-subtle: #e3e2e0;
-  --border-strong: #cfcac7;
+  --surface-low: #fafafa;
+  --surface-container: #f4f4f5;
+  --surface-high: #e4e4e7;
+  --surface-highest: #d4d4d8;
+  --on-surface: #19191f;
+  --on-surface-variant: #3f3f46;
+  --muted: #71717a;
+  --outline: #a1a1aa;
+  --border-subtle: #e4e4e7;
+  --border-strong: #d4d4d8;
   --focus-ring: color-mix(in srgb, var(--primary) 28%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --primary: #ffb2ba;
-    --on-primary: #670020;
-    --primary-container: #9f1239;
-    --on-primary-container: #ffadb6;
-    --secondary: #ffba46;
-    --secondary-container: #c68700;
-    --on-secondary-container: #3e2800;
-    --tertiary: #8bd5b8;
-    --tertiary-container: #005c45;
-    --on-tertiary-container: #88d2b5;
-    --error: #ffb4ab;
-    --on-error: #690005;
-    --error-container: #93000a;
-    --on-error-container: #ffdad6;
-    --accent: #ffba46;
+    --primary: #34d3a3;
+    --on-primary: #022c22;
+    --primary-container: #037d5a;
+    --on-primary-container: #a7f3d0;
+    --secondary: #fbbf24;
+    --secondary-container: #b45309;
+    --on-secondary-container: #fef3c7;
+    --tertiary: #67e8f9;
+    --tertiary-container: #155e75;
+    --on-tertiary-container: #cffafe;
+    --error: #f87171;
+    --on-error: #450a0a;
+    --error-container: #7f1d1d;
+    --on-error-container: #fee2e2;
+    --accent: #34d3a3;
 
-    --background: #121413;
-    --surface: #121413;
-    --surface-lowest: #1a1c1b;
-    --surface-low: #1a1c1b;
-    --surface-container: #1f201f;
-    --surface-high: #292a29;
-    --surface-highest: #343534;
-    --on-surface: #e3e2e0;
-    --on-surface-variant: #e0bec1;
-    --muted: #a8a29f;
-    --outline: #a8898c;
-    --border-subtle: #2c2d2c;
-    --border-strong: #454645;
+    --background: #19191f;
+    --surface: #19191f;
+    --surface-lowest: #1f1f26;
+    --surface-low: #1d1d23;
+    --surface-container: #25252d;
+    --surface-high: #2e2e36;
+    --surface-highest: #3a3a43;
+    --on-surface: #fafafa;
+    --on-surface-variant: #d4d4d8;
+    --muted: #a1a1aa;
+    --outline: #71717a;
+    --border-subtle: #2e2e36;
+    --border-strong: #3f3f46;
     --focus-ring: color-mix(in srgb, var(--primary) 35%, transparent);
   }
 }
