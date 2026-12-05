@@ -1,7 +1,17 @@
 import type { Metadata } from "next";
 import { GradientTitle } from "@/components/gradient-title";
+import { OPEN_GRAPH } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "New tab extension" };
+const DESCRIPTION =
+  "Open your bookmarks, today's tasks and quick notes in every new tab. A free extension for Chrome, Edge, Brave and Firefox, installed without a browser store.";
+
+export const metadata: Metadata = {
+  title: "New tab extension",
+  description: DESCRIPTION,
+  alternates: { canonical: "/extension" },
+  openGraph: { ...OPEN_GRAPH, url: "/extension", title: "Index new tab extension", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "Index new tab extension", description: DESCRIPTION, images: ["/og.png"] },
+};
 
 /** Built by `pnpm ext:zip` on every deploy (see package.json) from the extension/ folder. */
 const DOWNLOAD = "/downloads/notes-newtab-extension.zip";

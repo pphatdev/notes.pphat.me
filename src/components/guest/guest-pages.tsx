@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { useGuestActions } from "@/lib/guest/actions";
 import { dayTasks, findNote, inboxTasks, linkCategories, listLinks, listNotes } from "@/lib/guest/data";
 import { useGuestData } from "@/lib/guest/store";
-import { HOME_LINKS_LIMIT, HOME_NOTES_SHOWN, HomeView } from "../views/home-view";
+import { formatTodayLabel, HOME_LINKS_LIMIT, HOME_NOTES_SHOWN, HomeHero, HomeView } from "../views/home-view";
 import { LinksView } from "../views/links-view";
 import { NOTES_PAGE_SIZE, NotesView } from "../views/notes-view";
 import { NoteView } from "../views/note-view";
@@ -24,7 +24,15 @@ function Loading() {
 export function GuestHome({ focus, linkCategory, today, timeZone }: { focus?: string; linkCategory?: string; today: string; timeZone: string }) {
   const data = useGuestData();
   const actions = useGuestActions();
-  if (!data) return <Loading />;
+  // The title and search don't need browser data: render them on the server too.
+  if (!data) {
+    return (
+      <main className="space-y-16">
+        <HomeHero todayLabel={formatTodayLabel(today)} focus={focus} />
+        <div aria-busy="true" className="min-h-[50dvh]" />
+      </main>
+    );
+  }
 
   const links = listLinks(data, { limit: HOME_LINKS_LIMIT });
   const categories = linkCategories(data);

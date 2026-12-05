@@ -6,8 +6,9 @@ import { appTimeZone } from "@/lib/config";
 import { noteListSchema } from "@/lib/schemas";
 import { hasSession, loadWithSession } from "@/lib/session";
 import * as actions from "../actions";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Quick notes" };
+export const metadata: Metadata = { title: "Quick notes", robots: PRIVATE_ROBOTS };
 
 export default async function NotesPage({
   searchParams,

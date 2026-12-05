@@ -8,8 +8,9 @@ import { appTimeZone } from "@/lib/config";
 import { noteSchema } from "@/lib/schemas";
 import { hasSession, loadWithSession } from "@/lib/session";
 import * as actions from "../../actions";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Note" };
+export const metadata: Metadata = { title: "Note", robots: PRIVATE_ROBOTS };
 
 export default async function NotePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

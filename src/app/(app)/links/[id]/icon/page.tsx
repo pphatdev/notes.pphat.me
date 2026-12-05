@@ -10,8 +10,9 @@ import { linkDisplayTitle, linkDomain } from "@/lib/links";
 import { LINK_ICON_MAX_BYTES, linkSchema, techStackListSchema } from "@/lib/schemas";
 import { hasSession, loadWithSession } from "@/lib/session";
 import { setLinkIcon } from "../../../actions";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Bookmark icon" };
+export const metadata: Metadata = { title: "Bookmark icon", robots: PRIVATE_ROBOTS };
 
 const ERRORS: Record<string, string> = {
   missing: "Choose an image to upload.",

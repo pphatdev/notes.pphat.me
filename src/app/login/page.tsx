@@ -7,8 +7,9 @@ import { Logo } from "@/components/logo";
 import { safeNextPath } from "@/lib/auth-utils";
 import { hasSession } from "@/lib/session";
 import { LoginForm } from "./login-form";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Sign in", robots: PRIVATE_ROBOTS };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeNextPath((await searchParams).next);

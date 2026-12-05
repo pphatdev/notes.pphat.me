@@ -6,8 +6,9 @@ import { appTimeZone } from "@/lib/config";
 import { linkListSchema, noteListSchema } from "@/lib/schemas";
 import { hasSession, loadWithSession } from "@/lib/session";
 import * as actions from "../actions";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Search" };
+export const metadata: Metadata = { title: "Search", robots: PRIVATE_ROBOTS };
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = (await searchParams).q?.trim().slice(0, 200) ?? "";
