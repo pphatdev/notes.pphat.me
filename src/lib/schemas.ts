@@ -101,3 +101,20 @@ export const techStackListSchema = z.object({
   data: z.array(z.object({ id: z.number(), name: z.string(), logoUrl: z.string(), status: z.number() })),
 });
 export type TechStack = z.infer<typeof techStackListSchema>["data"][number];
+
+// ---------------------------------------------------------------- custom domain
+
+/** GET /notes-domain: the user's own domain (null on notes.pphat.me only). */
+export const notesDomainSchema = z.object({
+  hostname: z.string(),
+  url: z.string(),
+  state: z.enum(["pending", "active", "failed"]).catch("pending"),
+  hostnameStatus: z.string(),
+  sslStatus: z.string(),
+  records: z.array(z.object({ type: z.string(), name: z.string(), value: z.string(), required: z.boolean() })),
+  errors: z.array(z.string()),
+  createdAt: z.string(),
+  checkedAt: z.string().nullable(),
+});
+export type NotesDomain = z.infer<typeof notesDomainSchema>;
+export const notesDomainOrNullSchema = notesDomainSchema.nullable();
