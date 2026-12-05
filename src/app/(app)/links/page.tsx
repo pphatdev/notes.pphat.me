@@ -6,8 +6,9 @@ import { appTimeZone } from "@/lib/config";
 import { type Link as SavedLink, linkCategoriesSchema, linkListSchema } from "@/lib/schemas";
 import { hasSession, loadWithSession } from "@/lib/session";
 import * as actions from "../actions";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Bookmarks" };
+export const metadata: Metadata = { title: "Bookmarks", robots: PRIVATE_ROBOTS };
 
 /** The API pages at 100; a personal link list is far below this cap. */
 const PAGE_SIZE = 100;

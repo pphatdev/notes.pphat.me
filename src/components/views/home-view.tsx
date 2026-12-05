@@ -70,34 +70,11 @@ export function HomeView({
   const openTasks = data.tasks.filter((t) => !t.done).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const open = openTasks.length;
   const hiddenTasks = open - TASKS_SHOWN;
-  // `today` is a calendar date in the app time zone; format it as that date, not as an instant.
-  const todayLabel = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" }).format(
-    new Date(`${today}T00:00:00Z`),
-  );
+  const todayLabel = formatTodayLabel(today);
 
   return (
     <main className="space-y-16">
-      {/* ------------------------------------------------ title */}
-      <section className="text-center">
-        <p className="eyebrow mb-5">
-          {todayLabel}
-          {open ? (
-            <>
-              <span aria-hidden="true">·</span>
-              {open} open {open === 1 ? "task" : "tasks"}
-            </>
-          ) : null}
-        </p>
-        <h1 className="type-display text-balance sm:text-[56px] sm:leading-[60px]">
-          <GradientTitle text="Find a note, jump to a bookmark" />
-        </h1>
-        <p className="mx-auto mt-3 max-w-xl text-[15px] leading-6 text-pretty text-on-surface-variant">
-          Search across your saved bookmarks and notes, or capture a thought below.
-        </p>
-        <div className="mx-auto mt-8 max-w-2xl text-left">
-          <Searchbar autoFocus={focus === "search"} />
-        </div>
-      </section>
+      <HomeHero todayLabel={todayLabel} openTasks={open} focus={focus} />
 
       {/* ------------------------------------------------ bookmarks */}
       <section aria-labelledby="links-heading" className="space-y-4">
@@ -253,5 +230,39 @@ export function HomeView({
         ) : null}
       </section>
     </main>
+  );
+}
+
+/** `today` is a calendar date in the app time zone; format it as that date, not as an instant. */
+export function formatTodayLabel(today: string): string {
+  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" }).format(new Date(`${today}T00:00:00Z`));
+}
+
+/**
+ * The page's title and search. Needs no data, so signed-out pages render it on the server
+ * too (what crawlers and the first paint see) while the browser data loads.
+ */
+export function HomeHero({ todayLabel, openTasks = 0, focus }: { todayLabel: string; openTasks?: number; focus?: string }) {
+  return (
+    <section className="text-center">
+      <p className="eyebrow mb-5">
+        {todayLabel}
+        {openTasks ? (
+          <>
+            <span aria-hidden="true">·</span>
+            {openTasks} open {openTasks === 1 ? "task" : "tasks"}
+          </>
+        ) : null}
+      </p>
+      <h1 className="type-display text-balance sm:text-[56px] sm:leading-[60px]">
+        <GradientTitle text="Find a note, jump to a bookmark" />
+      </h1>
+      <p className="mx-auto mt-3 max-w-xl text-[15px] leading-6 text-pretty text-on-surface-variant">
+        Search across your saved bookmarks and notes, or capture a thought below.
+      </p>
+      <div className="mx-auto mt-8 max-w-2xl text-left">
+        <Searchbar autoFocus={focus === "search"} />
+      </div>
+    </section>
   );
 }

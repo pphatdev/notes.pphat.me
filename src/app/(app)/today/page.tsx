@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { GuestToday } from "@/components/guest/guest-pages";
 import { TodayView } from "@/components/views/today-view";
 import { api } from "@/lib/api";
@@ -6,6 +7,9 @@ import { isCalendarDate, todayIn } from "@/lib/date";
 import { taskListSchema } from "@/lib/schemas";
 import { hasSession, loadWithSession } from "@/lib/session";
 import * as actions from "../actions";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
+
+export const metadata: Metadata = { title: "Today", robots: PRIVATE_ROBOTS };
 
 export default async function TodayPage({
   searchParams,
