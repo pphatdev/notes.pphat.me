@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { accessTokenMaxAge, safeNextPath } from "@/lib/auth-utils";
-import { addDays, dayLabel, isCalendarDate, todayIn } from "@/lib/date";
-import { noteDisplayTitle } from "@/lib/notes";
+import { addDays, dayLabel, isCalendarDate, longDay, relativeTime, shortDay, todayIn } from "@/lib/date";
+import { noteDisplayTitle, noteExcerpt } from "@/lib/notes";
 
 describe("safeNextPath", () => {
   it.each(["/", "/notes", "/notes/abc?x=1", "/?date=2026-12-05"])("keeps same-site path %s", (p) => {
@@ -75,5 +75,51 @@ describe("noteDisplayTitle", () => {
 
   it("says Untitled when empty", () => {
     expect(noteDisplayTitle({ title: "", content: "  \n " })).toBe("Untitled");
+  });
+});
+
+describe("relativeTime", () => {
+  const now = new Date("2026-12-05T10:00:00Z"); // 17:00 in Phnom Penh
+  const tz = "Asia/Phnom_Penh";
+
+  it.each([
+    ["2026-12-05T09:59:30Z", "just now"],
+    ["2026-12-05T09:15:00Z", "45m ago"],
+    ["2026-12-05T01:00:00Z", "9h ago"],
+    ["2026-12-04T12:00:00Z", "Yesterday"],
+    ["2026-11-20T12:00:00Z", "Nov 20"],
+    ["2025-11-20T12:00:00Z", "Nov 20, 2025"],
+  ])("%s → %s", (iso, expected) => {
+    expect(relativeTime(iso, tz, now)).toBe(expected);
+  });
+
+  it("uses the app timezone's calendar day, not UTC's", () => {
+    // 16:30 UTC on Dec 4 is 23:30 Dec 4 in Phnom Penh; now is 06:00 Dec 6 there.
+    expect(relativeTime("2026-12-04T16:30:00Z", tz, new Date("2026-12-05T23:00:00Z"))).toBe("Dec 4");
+  });
+});
+
+describe("day formats", () => {
+  it("shortDay adds the year only when it differs", () => {
+    expect(shortDay("2026-12-04", "2026-12-05")).toBe("Dec 4");
+    expect(shortDay("2025-12-04", "2026-12-05")).toBe("Dec 4, 2025");
+  });
+
+  it("longDay spells out the day", () => {
+    expect(longDay("2026-12-05")).toBe("Saturday, December 5");
+  });
+});
+
+describe("noteExcerpt", () => {
+  it("drops the line used as the title and strips markdown", () => {
+    expect(noteExcerpt({ title: "", content: "## Groceries\n- rice\n- **eggs**" })).toBe("rice eggs");
+  });
+
+  it("keeps all content when the note has a title", () => {
+    expect(noteExcerpt({ title: "Plan", content: "# Goals\n- [ ] ship" })).toBe("Goals ship");
+  });
+
+  it("caps the length", () => {
+    expect(noteExcerpt({ title: "x", content: "a".repeat(500) }, 10)).toHaveLength(10);
   });
 });

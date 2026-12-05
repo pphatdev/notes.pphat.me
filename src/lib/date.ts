@@ -27,6 +27,49 @@ export function addDays(day: string, days: number): string {
 }
 
 /**
+ * Short calendar day: "Dec 4", or "Dec 4, 2025" when not in `today`'s year.
+ */
+export function shortDay(day: string, today: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+    ...(day.slice(0, 4) !== today.slice(0, 4) ? { year: "numeric" } : {}),
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
+/**
+ * Full calendar day for headings: "Saturday, December 5".
+ */
+export function longDay(day: string): string {
+  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" }).format(
+    new Date(`${day}T00:00:00Z`),
+  );
+}
+
+/**
+ * Short relative time for a timestamp: "just now", "5m ago", "2h ago", "Yesterday",
+ * else "Dec 4" (or "Dec 4, 2025" for another year). Calendar days use `timeZone`.
+ */
+export function relativeTime(iso: string, timeZone: string, now: Date = new Date()): string {
+  const then = new Date(iso);
+  const seconds = Math.floor((now.getTime() - then.getTime()) / 1000);
+  if (Number.isNaN(seconds)) return "";
+  const thenDay = todayIn(timeZone, then);
+  const nowDay = todayIn(timeZone, now);
+  if (seconds < 60) return "just now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+  if (thenDay === nowDay) return `${Math.floor(seconds / 3600)}h ago`;
+  if (thenDay === addDays(nowDay, -1)) return "Yesterday";
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    month: "short",
+    day: "numeric",
+    ...(thenDay.slice(0, 4) !== nowDay.slice(0, 4) ? { year: "numeric" } : {}),
+  }).format(then);
+}
+
+/**
  * Human label for a day relative to `today`: "Today", "Yesterday", "Tomorrow", else "Fri 5 Dec".
  * The year is added when it differs from today's.
  */

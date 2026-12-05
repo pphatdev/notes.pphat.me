@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Instrument_Sans, Instrument_Serif, Source_Code_Pro } from "next/font/google";
 import "./globals.css";
+
+// Self-hosted at build time by next/font, so the CSP's font-src 'self' holds.
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-instrument-serif" });
+const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument-sans" });
+const mono = Source_Code_Pro({ subsets: ["latin"], weight: ["500"], variable: "--font-source-code-pro" });
 
 export const metadata: Metadata = {
   title: { default: "Daily notes", template: "%s · Daily notes" },
@@ -10,15 +16,15 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafaf9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c0a09" },
+    { media: "(prefers-color-scheme: light)", color: "#faf9f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#121413" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-dvh font-sans antialiased">{children}</body>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+      <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );
 }

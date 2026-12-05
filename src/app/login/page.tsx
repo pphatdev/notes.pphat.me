@@ -11,10 +11,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await hasSession()) redirect(next);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6">
-      <h1 className="mb-1 text-2xl font-semibold tracking-tight">Daily notes</h1>
-      <p className="mb-8 text-sm text-muted">Sign in with your pphat.me account.</p>
-      <LoginForm next={next} />
+    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 py-12">
+      <p className="type-mono mb-2 text-muted">notes.pphat.me</p>
+      <h1 className="type-display mb-2">Daily notes</h1>
+      <p className="mb-8 text-on-surface-variant">Sign in with your pphat.me account.</p>
+      <div className="card enter p-6">
+        <LoginForm next={next} />
+      </div>
     </main>
   );
 }

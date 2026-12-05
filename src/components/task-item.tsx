@@ -1,51 +1,62 @@
 import { deleteTask, moveTask, setTaskDone } from "@/app/(app)/actions";
-import { addDays, dayLabel } from "@/lib/date";
+import { addDays, shortDay } from "@/lib/date";
 import type { Task } from "@/lib/schemas";
+import { ArrowRightIcon, CheckIcon, TrashIcon } from "./icons";
 
 /**
  * One task row. Every control is a plain form posting to a server action, so
- * it works before hydration and stays accessible.
+ * it works before hydration. Row actions show on hover/focus (always on touch).
  */
 export function TaskItem({ task, viewDate, today }: { task: Task; viewDate: string; today: string }) {
   const isPlannedHere = task.dueDate === viewDate;
+  const hereLabel = viewDate === today ? "Move to today" : `Move to ${shortDay(viewDate, today)}`;
 
   return (
-    <li className="group flex items-start gap-3 py-2">
-      <form action={setTaskDone.bind(null, task.id, !task.done)}>
+    <li className="group enter flex items-center gap-3 px-4 py-1.5 transition-colors duration-120 ease-out hover:bg-surface-low">
+      <form action={setTaskDone.bind(null, task.id, !task.done)} className="flex">
         <button
           type="submit"
           aria-label={task.done ? `Mark "${task.title}" as not done` : `Mark "${task.title}" as done`}
-          className={`mt-0.5 size-5 shrink-0 rounded-full border-2 transition-colors ${
-            task.done ? "border-accent bg-accent" : "border-border hover:border-accent"
+          className={`grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] transition-colors duration-120 ease-out ${
+            task.done
+              ? "border-primary bg-primary text-on-primary"
+              : "border-border-strong text-transparent hover:border-primary hover:text-primary"
           }`}
-        />
+        >
+          <CheckIcon className="size-3" />
+        </button>
       </form>
 
-      <div className="min-w-0 flex-1">
-        <p className={task.done ? "text-muted line-through" : ""}>{task.title}</p>
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <p className={`truncate ${task.done ? "text-muted line-through decoration-border-strong" : ""}`}>{task.title}</p>
         {task.overdue && task.dueDate ? (
-          <p className="text-xs text-warn">from {dayLabel(task.dueDate, today)}</p>
+          <span className="tag shrink-0 bg-secondary-container/25 text-secondary">From {shortDay(task.dueDate, today)}</span>
         ) : null}
       </div>
 
-      <div className="flex shrink-0 gap-1 opacity-60 group-hover:opacity-100 focus-within:opacity-100">
+      <div className="flex shrink-0 items-center opacity-0 transition-opacity duration-120 ease-out group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
         {!task.done && !isPlannedHere ? (
           <form action={moveTask.bind(null, task.id, viewDate)}>
-            <button type="submit" className="btn-ghost">
-              {viewDate === today ? "Today" : "Here"}
+            <button type="submit" className="btn-icon" aria-label={hereLabel} title={hereLabel}>
+              <ArrowRightIcon />
             </button>
           </form>
         ) : null}
         {!task.done ? (
           <form action={moveTask.bind(null, task.id, addDays(viewDate, 1))}>
-            <button type="submit" className="btn-ghost" title="Move to the next day">
+            <button type="submit" className="btn-icon type-mono" aria-label="Move to the next day" title="Move to the next day">
               +1d
             </button>
           </form>
         ) : null}
         <form action={deleteTask.bind(null, task.id)}>
-          <button type="submit" className="btn-ghost hover:text-danger" aria-label={`Delete "${task.title}"`}>
-            ✕
+          <button
+            type="submit"
+            className="btn-icon hover:text-error"
+            aria-label={`Delete "${task.title}"`}
+            title="Delete task"
+          >
+            <TrashIcon />
           </button>
         </form>
       </div>
