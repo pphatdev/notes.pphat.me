@@ -14,3 +14,5 @@ overrides:
   # GHSA-6j4f-fj2g-mc7p and related: brace-expansion <1.1.21 via minimatch@3.
   'brace-expansion@<1.1.22': ^1.1.22
   postcss: ^8.5.10
+  # GHSA-6jpm-p5cq-9q44: terser <5.51.3 leaks input sourcesContent; @node-minify/terser pins 5.46.0.
+  'terser@<5.51.3': ^5.51.3
