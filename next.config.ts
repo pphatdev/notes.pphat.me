@@ -8,9 +8,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [
-      { source: "/:path*", headers: securityHeaders({ dev: isDev }) },
-      // Site icons are per-user (auth-gated) but stable: let the browser keep them for a week.
-      { source: "/favicons/:host", headers: [{ key: "Cache-Control", value: "private, max-age=604800" }] },
+      // Pages and actions. /favicons is excluded: it serves images and sets its own
+      // nosniff, sandbox CSP and caching.
+      { source: "/((?!favicons/).*)", headers: securityHeaders({ dev: isDev }) },
     ];
   },
 };

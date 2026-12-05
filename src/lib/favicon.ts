@@ -1,5 +1,7 @@
 /** Site icons for quick links, served same-origin by /favicons/[host]. */
 
+import type { LinkIcon } from "./schemas";
+
 const LABEL = /^(?!-)[a-z0-9-]{1,63}(?<!-)$/;
 
 /**
@@ -23,6 +25,42 @@ export function faviconSrc(url: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** Tech-stack logos are only drawn from the owner's own site (also allowed in img-src). */
+export const TECH_LOGO_ORIGIN = "https://pphat.me";
+
+/** `logoUrl` when it is an https URL on TECH_LOGO_ORIGIN, else null. */
+export function trustedTechLogo(logoUrl: string): string | null {
+  try {
+    const u = new URL(logoUrl);
+    return u.origin === TECH_LOGO_ORIGIN ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Uploaded icons live in a public GitHub assets repo, served from here (also allowed in img-src). */
+export const UPLOAD_ORIGIN = "https://raw.githubusercontent.com";
+
+/** An uploaded icon's URL when it is https on UPLOAD_ORIGIN, else null. */
+export function trustedUploadUrl(url: string): string | null {
+  try {
+    const u = new URL(url);
+    return u.origin === UPLOAD_ORIGIN ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Image URL for a link's icon: its upload, its tech-stack logo,
+ * or the site's own favicon. Null when nothing applies (the caller draws a letter).
+ */
+export function linkIconSrc(link: { id: string; url: string; icon: LinkIcon }): string | null {
+  if (link.icon.kind === "upload") return trustedUploadUrl(link.icon.url) ?? faviconSrc(link.url);
+  if (link.icon.kind === "tech") return trustedTechLogo(link.icon.logoUrl) ?? faviconSrc(link.url);
+  return faviconSrc(link.url);
 }
 
 /** Raster formats we pass through. SVG is excluded: same-origin SVG can carry script. */

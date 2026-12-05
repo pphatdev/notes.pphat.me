@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { accessTokenMaxAge, safeNextPath } from "@/lib/auth-utils";
 import { addDays, dayLabel, isCalendarDate, longDay, relativeTime, shortDay, todayIn } from "@/lib/date";
-import { faviconSrc, iconHost, monogramSvg } from "@/lib/favicon";
+import { DEFAULT_FOLDER_STYLE, FOLDER_COLORS, folderStyle, isFolderColor } from "@/lib/folders";
+import { faviconSrc, iconHost, linkIconSrc, monogramSvg, trustedTechLogo } from "@/lib/favicon";
 import { linkDisplayTitle, linkDomain, normalizeLinkInput, safeHref } from "@/lib/links";
 import { noteDisplayTitle, noteExcerpt, noteTags, withTags } from "@/lib/notes";
 
@@ -203,5 +204,47 @@ describe("site icons", () => {
 
   it("letter tile shows the first letter without www", () => {
     expect(monogramSvg("www.enpass.io")).toContain(">E</text>");
+  });
+});
+
+describe("link icon source", () => {
+  const base = { id: "4f1c2b8e-1d7a-4c39-9a51-0d2e7c1f6a10", url: "https://www.enpass.io/" };
+
+  it("uses the site's favicon by default", () => {
+    expect(linkIconSrc({ ...base, icon: { kind: "auto" } })).toBe("/favicons/www.enpass.io");
+  });
+
+  it("uses uploads only from raw.githubusercontent.com, else falls back to the favicon", () => {
+    const up = (url: string) => linkIconSrc({ ...base, icon: { kind: "upload", url } });
+    const raw = "https://raw.githubusercontent.com/pphatdev/assets/main/link-icons/ab12.png";
+    expect(up(raw)).toBe(raw);
+    expect(up("https://evil.test/x.png")).toBe("/favicons/www.enpass.io");
+    expect(up("javascript:alert(1)")).toBe("/favicons/www.enpass.io");
+  });
+
+  it("uses tech logos only from pphat.me, else falls back to the favicon", () => {
+    const tech = (logoUrl: string) => linkIconSrc({ ...base, icon: { kind: "tech", techId: 1, name: "Bun", logoUrl } });
+    expect(tech("https://pphat.me/assets/brands/stacks/bun.svg")).toBe("https://pphat.me/assets/brands/stacks/bun.svg");
+    expect(tech("https://evil.test/bun.svg")).toBe("/favicons/www.enpass.io");
+    expect(tech("javascript:alert(1)")).toBe("/favicons/www.enpass.io");
+  });
+
+  it.each(["http://pphat.me/x.svg", "https://pphat.me.evil.test/x.svg", "https://user@evil.test/x", "not a url"])(
+    "does not trust %s as a tech logo",
+    (u) => {
+      expect(trustedTechLogo(u)).toBeNull();
+    },
+  );
+});
+
+describe("folder colours", () => {
+  it("accepts palette keys only", () => {
+    for (const c of FOLDER_COLORS) expect(isFolderColor(c)).toBe(true);
+    for (const v of ["", "Red", "#f00", "red; color:x", null, 3]) expect(isFolderColor(v)).toBe(false);
+  });
+
+  it("falls back to the default style", () => {
+    expect(folderStyle(null)).toBe(DEFAULT_FOLDER_STYLE);
+    expect(folderStyle("violet").icon).toContain("violet");
   });
 });

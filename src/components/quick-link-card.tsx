@@ -9,7 +9,7 @@ export function QuickLinkCard({ link }: { link: Link }) {
   const domain = linkDomain(link.url);
   const body = (
     <>
-      <SiteIcon url={link.url} />
+      <SiteIcon link={link} />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{linkDisplayTitle(link)}</span>
         <span className="type-mono block truncate text-muted">{domain}</span>

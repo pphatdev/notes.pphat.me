@@ -1,22 +1,30 @@
-import { faviconSrc } from "@/lib/favicon";
+import { linkIconSrc } from "@/lib/favicon";
 import { linkDomain } from "@/lib/links";
+import type { LinkIcon } from "@/lib/schemas";
 
 /**
- * A link's site icon on a neutral tile. /favicons always answers with an image
- * (the site's icon or a letter tile), so no client-side fallback is needed.
+ * A link's icon on a white tile (in both themes: many logos are dark and vanish on a dark card): its upload, its tech-stack logo, or the site's own
+ * favicon. The same-origin icon routes always answer with an image (falling back to a
+ * letter tile), so no client-side fallback is needed.
  */
-export function SiteIcon({ url, size = "md" }: { url: string; size?: "sm" | "md" }) {
-  const src = faviconSrc(url);
-  const tile = size === "md" ? "size-10 rounded-lg" : "size-8 rounded-lg";
-  const img = size === "md" ? "size-5" : "size-4";
+export function SiteIcon({
+  link,
+  size = "md",
+}: {
+  link: { id: string; url: string; icon: LinkIcon };
+  size?: "xs" | "sm" | "md" | "lg";
+}) {
+  const src = linkIconSrc(link);
+  const tile = { xs: "size-5 rounded-md", sm: "size-8 rounded-lg", md: "size-10 rounded-lg", lg: "size-14 rounded-xl" }[size];
+  const img = { xs: "size-3.5", sm: "size-4", md: "size-5", lg: "size-8" }[size];
 
   return (
-    <span aria-hidden="true" className={`grid ${tile} shrink-0 place-items-center border border-border-subtle bg-surface-lowest`}>
+    <span aria-hidden="true" className={`grid ${tile} shrink-0 place-items-center border border-border-subtle bg-white`}>
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element -- tiny same-origin icon; next/image adds nothing here
-        <img src={src} alt="" width={20} height={20} loading="lazy" decoding="async" className={img} />
+        // eslint-disable-next-line @next/next/no-img-element -- tiny icon; next/image adds nothing here
+        <img src={src} alt="" width={32} height={32} loading="lazy" decoding="async" className={`${img} object-contain`} />
       ) : (
-        <span className="font-serif text-[17px] text-primary uppercase">{linkDomain(url).charAt(0) || "·"}</span>
+        <span className={`font-serif text-primary uppercase ${size === "xs" ? "text-[11px]" : "text-[17px]"}`}>{linkDomain(link.url).charAt(0) || "·"}</span>
       )}
     </span>
   );

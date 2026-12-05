@@ -135,3 +135,16 @@ export const PinFilledIcon = (p: IconProps) => (
     <path d="m5.5 10.5-3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
+
+export const FolderIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.5h5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" />
+  </Svg>
+);
+
+export const FolderOpenIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2 11.5v-7A1.5 1.5 0 0 1 3.5 3h2.6l1.4 1.5h4A1.5 1.5 0 0 1 13 6v1" />
+    <path d="M2 11.5 3.6 7.9A1.5 1.5 0 0 1 5 7h8.6a.9.9 0 0 1 .8 1.3l-1.7 3.9a1.5 1.5 0 0 1-1.4.8H3.5A1.5 1.5 0 0 1 2 11.5z" />
+  </Svg>
+);

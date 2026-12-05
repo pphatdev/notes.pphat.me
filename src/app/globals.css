@@ -133,9 +133,13 @@ body {
   background: color-mix(in srgb, var(--primary-container) 22%, transparent);
 }
 
-:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+/* In the base layer so component utilities (e.g. field-bare inside a card that shows
+   its own focus-within ring) can turn it off; unlayered it beat every utility. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 }
 
 /* ---------------------------------------------------------------- type */

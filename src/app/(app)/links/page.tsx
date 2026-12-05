@@ -1,122 +1,191 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AddLinkForm } from "@/components/add-link-form";
-import { ChevronLeftIcon, ChevronRightIcon, PinIcon } from "@/components/icons";
+import { ChevronRightIcon, FolderIcon, FolderOpenIcon, PinIcon, SearchIcon } from "@/components/icons";
 import { LinkRow } from "@/components/link-row";
+import { LinkTreeControls } from "@/components/link-tree-controls";
 import { api } from "@/lib/api";
 import { appTimeZone } from "@/lib/config";
-import { linkCategoriesSchema, linkListSchema } from "@/lib/schemas";
+import { FOLDER_COLORS, FOLDER_STYLES, type FolderColor, folderStyle } from "@/lib/folders";
+import { type Link as SavedLink, linkCategoriesSchema, linkListSchema } from "@/lib/schemas";
 import { loadWithSession } from "@/lib/session";
+import { setFolderColor } from "../actions";
 
 export const metadata: Metadata = { title: "Quick links" };
 
-const PAGE_SIZE = 30;
+/** The API pages at 100; a personal link list is far below this cap. */
+const PAGE_SIZE = 100;
+const MAX_PAGES = 10;
+const UNCATEGORISED = "Uncategorized";
+const TREE_ID = "link-tree";
+
+interface Folder {
+  name: string;
+  links: SavedLink[];
+  pinned: number;
+  color: FolderColor | null;
+}
+
+/** Category folders, A–Z, with uncategorised links last. Links keep the API order (pinned, then newest). */
+function toFolders(links: SavedLink[], colors: Map<string, FolderColor | null>): Folder[] {
+  const byName = new Map<string, SavedLink[]>();
+  for (const link of links) {
+    const name = link.category.trim() || UNCATEGORISED;
+    byName.set(name, [...(byName.get(name) ?? []), link]);
+  }
+  return [...byName.entries()]
+    .sort(([a], [b]) => (a === UNCATEGORISED ? 1 : b === UNCATEGORISED ? -1 : a.localeCompare(b, undefined, { sensitivity: "base" })))
+    .map(([name, items]) => ({ name, links: items, pinned: items.filter((l) => l.pinned).length, color: colors.get(name) ?? null }));
+}
 
 export default async function LinksPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; pinned?: string; page?: string; focus?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; focus?: string }>;
 }) {
   const sp = await searchParams;
   const q = sp.q?.trim().slice(0, 200) ?? "";
   const category = sp.category?.trim().slice(0, 40) || undefined;
-  const pinnedOnly = sp.pinned === "1";
-  const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
   const timeZone = await appTimeZone();
 
-  /** Build a /links URL from the current filters plus overrides. Filters are exclusive. */
-  const href = (over: { q?: string; category?: string | null; pinned?: boolean; page?: number }) => {
+  const self = (() => {
     const p = new URLSearchParams();
-    const nextQ = over.q ?? q;
-    const nextCategory = over.category === null ? undefined : (over.category ?? category);
-    const nextPinned = over.pinned ?? pinnedOnly;
-    if (nextQ) p.set("q", nextQ);
-    if (nextCategory) p.set("category", nextCategory);
-    if (nextPinned) p.set("pinned", "1");
-    if ((over.page ?? 1) > 1) p.set("page", String(over.page));
+    if (q) p.set("q", q);
+    if (category) p.set("category", category);
     const s = p.toString();
     return s ? `/links?${s}` : "/links";
-  };
+  })();
 
-  const query = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
-  if (q) query.set("search", q);
-  if (category) query.set("category", category);
-  if (pinnedOnly) query.set("pinned", "true");
+  const [links, categories] = await loadWithSession(self, async () => {
+    const all: SavedLink[] = [];
+    let total = 0;
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const query = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
+      if (q) query.set("search", q);
+      const res = await api(`/links?${query}`, linkListSchema);
+      all.push(...res.data);
+      total = res.pagination.total;
+      if (page >= res.pagination.totalPages) break;
+    }
+    return [{ data: all, total }, await api("/links/categories", linkCategoriesSchema)] as const;
+  });
 
-  const [links, categories] = await loadWithSession(href({ page }), () =>
-    Promise.all([api(`/links?${query}`, linkListSchema), api("/links/categories", linkCategoriesSchema)]),
-  );
-  const filtered = Boolean(q || category || pinnedOnly);
+  const folders = toFolders(links.data, new Map(categories.data.map((c) => [c.name, c.color])));
+  const forceOpen = Boolean(q || category);
 
   return (
     <main className="mx-auto max-w-4xl space-y-6">
       <div>
         <p className="type-mono mb-1 text-muted">
-          {links.pagination.total} {links.pagination.total === 1 ? "link" : "links"}
+          {links.total} {links.total === 1 ? "link" : "links"} · {folders.length} {folders.length === 1 ? "folder" : "folders"}
         </p>
         <h1 className="type-display">Quick links</h1>
       </div>
 
       <AddLinkForm categories={categories.data.map((c) => c.name)} autoFocus={sp.focus === "link"} />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Link
-          href={href({ category: null, pinned: false })}
-          prefetch={false}
-          className="chip"
-          aria-current={!category && !pinnedOnly ? "page" : undefined}
-        >
-          All
-        </Link>
-        <Link
-          href={href({ category: null, pinned: true })}
-          prefetch={false}
-          className="chip"
-          aria-current={pinnedOnly ? "page" : undefined}
-        >
-          <PinIcon className="size-3.5" />
-          Pinned
-        </Link>
-        {categories.data.map((c) => (
-          <Link
-            key={c.name}
-            href={href({ category: c.name, pinned: false })}
-            prefetch={false}
-            className="chip"
-            aria-current={category === c.name ? "page" : undefined}
-          >
-            {c.name}
-            <span className="type-mono opacity-70">{c.count}</span>
-          </Link>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <form role="search" action="/links" className="relative w-full sm:w-72">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+          <input name="q" type="search" defaultValue={q} placeholder="Filter links" aria-label="Filter links" className="field h-9 pl-9" />
+        </form>
         {q ? (
-          <span className="chip gap-2 border-border-strong pr-1.5 text-on-surface">
-            <span className="max-w-48 truncate">“{q}”</span>
-            <Link
-              href={href({ q: "" })}
-              prefetch={false}
-              className="grid size-5 place-items-center rounded-full text-muted hover:bg-surface-container hover:text-on-surface"
-              aria-label="Clear search"
-            >
-              ×
-            </Link>
-          </span>
+          <Link href="/links" prefetch={false} className="type-label text-primary hover:underline">
+            Clear filter
+          </Link>
+        ) : null}
+        {folders.length > 1 ? (
+          <div className="sm:ml-auto">
+            <LinkTreeControls treeId={TREE_ID} forceOpen={forceOpen} />
+          </div>
         ) : null}
       </div>
 
-      {links.data.length ? (
-        <ul className="card divide-y divide-border-subtle">
-          {links.data.map((link) => (
-            <LinkRow key={link.id} link={link} timeZone={timeZone} />
-          ))}
-        </ul>
+      {folders.length ? (
+        <div id={TREE_ID} aria-label="Links by category" className="card overflow-hidden">
+          {folders.map((folder) => {
+            const style = folderStyle(folder.color);
+            const canColor = folder.name !== UNCATEGORISED;
+            return (
+              // The colour picker sits beside the folder, not inside it: a collapsed <details>
+              // hides everything but its summary, and controls inside a summary toggle it.
+              <div key={folder.name} className="relative border-b border-border-subtle last:border-b-0">
+                <details data-folder={folder.name} open={category ? category === folder.name : Boolean(q)} className="group/folder">
+                  <summary
+                    className={`flex cursor-pointer list-none items-center gap-2.5 px-4 py-3 select-none transition-colors duration-120 ease-out hover:bg-surface-low [&::-webkit-details-marker]:hidden ${canColor ? "pr-14" : ""}`}
+                  >
+                    <ChevronRightIcon className="size-3.5 shrink-0 text-muted transition-transform duration-120 ease-out group-open/folder:rotate-90" />
+                    <FolderIcon className={`shrink-0 ${style.icon} group-open/folder:hidden`} />
+                    <FolderOpenIcon className={`hidden shrink-0 ${style.icon} group-open/folder:block`} />
+                    <span className="truncate font-medium">{folder.name}</span>
+                    <span className="type-mono text-muted">{folder.links.length}</span>
+                    {folder.pinned ? (
+                      <span className="ml-auto inline-flex items-center gap-1 text-accent" title={`${folder.pinned} pinned`}>
+                        <PinIcon className="size-3.5" />
+                        <span className="type-mono">{folder.pinned}</span>
+                      </span>
+                    ) : null}
+                  </summary>
+                  <ul className={`relative ml-[29px] border-l pb-2 ${style.line}`}>
+                    {folder.links.map((link) => (
+                      <LinkRow key={link.id} link={link} timeZone={timeZone} showCategory={false} />
+                    ))}
+                  </ul>
+                </details>
+
+                {canColor ? (
+                  <details className="absolute top-2 right-3 z-10">
+                    <summary
+                      className="btn-icon size-8 cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+                      aria-label={`Folder colour for ${folder.name}`}
+                      title="Folder colour"
+                    >
+                      <span aria-hidden="true" className={`size-3.5 rounded-full ring-2 ring-surface-lowest ${style.swatch}`} />
+                    </summary>
+                    <form
+                      action={setFolderColor.bind(null, folder.name)}
+                      className="card enter absolute right-0 mt-2 w-56 space-y-2 p-3 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.18)]"
+                    >
+                      <p className="type-label text-on-surface-variant">Folder colour</p>
+                      <div className="grid grid-cols-5 gap-2">
+                        <button
+                          type="submit"
+                          name="color"
+                          value=""
+                          aria-label="Default colour"
+                          aria-pressed={folder.color === null}
+                          title="Default"
+                          className="grid size-8 place-items-center rounded-full border border-border-strong aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-2 aria-pressed:ring-offset-surface-lowest"
+                        >
+                          <span aria-hidden="true" className="size-4 rounded-full bg-tertiary" />
+                        </button>
+                        {FOLDER_COLORS.map((key) => (
+                          <button
+                            key={key}
+                            type="submit"
+                            name="color"
+                            value={key}
+                            aria-label={FOLDER_STYLES[key].label}
+                            aria-pressed={folder.color === key}
+                            title={FOLDER_STYLES[key].label}
+                            className={`size-8 rounded-full ${FOLDER_STYLES[key].swatch} transition-transform duration-120 ease-out hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-2 aria-pressed:ring-offset-surface-lowest`}
+                          />
+                        ))}
+                      </div>
+                    </form>
+                  </details>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
       ) : (
         <div className="card px-6 py-12 text-center text-muted">
-          {filtered ? (
+          {q ? (
             <>
               No matching links.{" "}
               <Link href="/links" prefetch={false} className="text-primary hover:underline">
-                Clear filters
+                Clear filter
               </Link>{" "}
               or add one above.
             </>
@@ -125,30 +194,6 @@ export default async function LinksPage({
           )}
         </div>
       )}
-
-      {links.pagination.totalPages > 1 ? (
-        <nav aria-label="Pages" className="flex items-center justify-between pt-2">
-          {page > 1 ? (
-            <Link href={href({ page: page - 1 })} prefetch={false} className="btn-secondary">
-              <ChevronLeftIcon />
-              Newer
-            </Link>
-          ) : (
-            <span />
-          )}
-          <span className="type-mono text-muted">
-            {page} / {links.pagination.totalPages}
-          </span>
-          {page < links.pagination.totalPages ? (
-            <Link href={href({ page: page + 1 })} prefetch={false} className="btn-secondary">
-              Older
-              <ChevronRightIcon />
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      ) : null}
     </main>
   );
 }

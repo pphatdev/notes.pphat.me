@@ -1,3 +1,4 @@
+import NextLink from "next/link";
 import { deleteLink, setLinkPinned, updateLink } from "@/app/(app)/actions";
 import { relativeTime } from "@/lib/date";
 import { linkDisplayTitle, linkDomain, safeHref } from "@/lib/links";
@@ -10,14 +11,25 @@ import { SiteIcon } from "./site-icon";
  * One saved link: site icon, title (opens in a new tab), domain, category tag.
  * `compact` is the read-only variant for side columns (copy only).
  */
-export function LinkRow({ link, timeZone, compact = false }: { link: Link; timeZone: string; compact?: boolean }) {
+export function LinkRow({
+  link,
+  timeZone,
+  compact = false,
+  showCategory = true,
+}: {
+  link: Link;
+  timeZone: string;
+  compact?: boolean;
+  /** Off inside a category folder, where the folder already says it. */
+  showCategory?: boolean;
+}) {
   const href = safeHref(link.url);
   const domain = linkDomain(link.url);
   const title = linkDisplayTitle(link);
 
   return (
     <li className="group enter flex items-center gap-3 px-4 py-2.5 transition-colors duration-120 ease-out hover:bg-surface-low">
-      <SiteIcon url={link.url} size="sm" />
+      <SiteIcon link={link} size="sm" />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -43,7 +55,7 @@ export function LinkRow({ link, timeZone, compact = false }: { link: Link; timeZ
         </div>
         <div className="flex min-w-0 items-center gap-2">
           <span className="type-mono truncate text-muted">{domain}</span>
-          {link.category ? <span className="tag shrink-0 bg-tertiary/10 text-tertiary">{link.category}</span> : null}
+          {showCategory && link.category ? <span className="tag shrink-0 bg-tertiary/10 text-tertiary">{link.category}</span> : null}
           {!compact ? (
             <time dateTime={link.createdAt} className="type-mono hidden shrink-0 text-muted sm:inline">
               · {relativeTime(link.createdAt, timeZone)}
@@ -94,6 +106,14 @@ export function LinkRow({ link, timeZone, compact = false }: { link: Link; timeZ
                 <button type="submit" className="btn-primary w-full justify-center">
                   Save link
                 </button>
+                <NextLink
+                  href={`/links/${link.id}/icon`}
+                  prefetch={false}
+                  className="btn-secondary w-full justify-center"
+                >
+                  <SiteIcon link={link} size="xs" />
+                  Change icon
+                </NextLink>
               </form>
             </details>
 

@@ -5,13 +5,16 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { ApiError, api, apiNoContent } from "@/lib/api";
 import { isCalendarDate } from "@/lib/date";
+import { isFolderColor } from "@/lib/folders";
 import { normalizeLinkInput } from "@/lib/links";
 import { withTags } from "@/lib/notes";
 import {
   LINK_CATEGORY_MAX,
+  LINK_ICON_MAX_BYTES,
   LINK_TITLE_MAX,
   LINK_URL_MAX,
   NOTE_CONTENT_MAX,
+  linkCategoriesSchema,
   NOTE_TITLE_MAX,
   TASK_TITLE_MAX,
   linkSchema,
@@ -178,6 +181,59 @@ export async function deleteLink(linkId: string): Promise<void> {
   await runWithSession(() => apiNoContent(`/links/${id.parse(linkId)}`, { method: "DELETE" }));
   revalidatePath("/links");
   revalidatePath("/");
+}
+
+/**
+ * Change a link's icon from the icon page. `mode` is auto | tech | upload:
+ * tech takes `techId`, upload takes `file` (PNG, JPEG, GIF, WebP or ICO, max 64 KB;
+ * the API checks the bytes and commits them to the GitHub assets repo). Errors go back
+ * to the page as ?error=.
+ */
+export async function setLinkIcon(linkId: string, formData: FormData): Promise<void> {
+  const linkKey = id.parse(linkId);
+  const page = `/links/${linkKey}/icon`;
+  const mode = formData.get("mode");
+
+  try {
+    if (mode === "auto") {
+      await runWithSession(() => api(`/links/${linkKey}`, linkSchema, { method: "PATCH", body: { icon: { kind: "auto" } } }));
+    } else if (mode === "tech") {
+      const techId = z.coerce.number().int().positive().parse(formData.get("techId"));
+      await runWithSession(() => api(`/links/${linkKey}`, linkSchema, { method: "PATCH", body: { icon: { kind: "tech", techId } } }));
+    } else if (mode === "upload") {
+      const file = formData.get("file");
+      if (!(file instanceof File) || file.size === 0) redirect(`${page}?error=missing`);
+      if (file.size > LINK_ICON_MAX_BYTES) redirect(`${page}?error=size`);
+      const body = await file.arrayBuffer();
+      await runWithSession(() =>
+        api(`/links/${linkKey}/icon`, linkSchema, {
+          method: "PUT",
+          raw: { body, contentType: file.type || "application/octet-stream" },
+        }),
+      );
+    } else {
+      redirect(page);
+    }
+  } catch (err) {
+    if (err instanceof ApiError) {
+      const code = { 413: "size", 422: mode === "upload" ? "type" : "tech", 503: "disabled", 502: "storage" }[err.status];
+      if (code) redirect(`${page}?error=${code}`);
+    }
+    throw err;
+  }
+
+  revalidatePath("/links");
+  revalidatePath("/");
+  redirect("/links");
+}
+
+/** Set a folder's colour; an empty or unknown value resets it to the default. */
+export async function setFolderColor(category: string, formData: FormData): Promise<void> {
+  const name = z.string().trim().min(1).max(LINK_CATEGORY_MAX).parse(category);
+  const value = formData.get("color");
+  const color = isFolderColor(value) ? value : null;
+  await runWithSession(() => api("/links/categories", linkCategoriesSchema, { method: "PATCH", body: { name, color } }));
+  revalidatePath("/links");
 }
 
 // ---------------------------------------------------------------- session

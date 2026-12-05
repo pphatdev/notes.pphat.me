@@ -48,17 +48,27 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
 }
 
 interface ApiOptions {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  /** JSON body. */
   body?: unknown;
+  /** Binary body (e.g. an uploaded icon), sent as-is with `contentType`. */
+  raw?: { body: ArrayBuffer; contentType: string };
 }
 
-async function authedRequest(path: string, { method = "GET", body }: ApiOptions): Promise<Response> {
+async function authedRequest(path: string, { method = "GET", body, raw }: ApiOptions): Promise<Response> {
   const token = (await cookies()).get(ACCESS_COOKIE)?.value;
   if (!token) throw new AuthRequiredError("missing");
 
   const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
-  const res = await apiFetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  let payload: BodyInit | undefined;
+  if (raw) {
+    headers["Content-Type"] = raw.contentType;
+    payload = raw.body;
+  } else if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    payload = JSON.stringify(body);
+  }
+  const res = await apiFetch(path, { method, headers, body: payload });
 
   if (res.status === 401) throw new AuthRequiredError("rejected");
   if (!res.ok) {
