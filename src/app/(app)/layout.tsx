@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { GuestImportBanner } from "@/components/guest/guest-chrome";
 import { PageTab } from "@/components/page-tab";
 import { Shortcuts } from "@/components/shortcuts";
@@ -40,6 +41,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <footer className="mx-auto w-full max-w-[1080px] px-5 sm:px-8">
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 py-6 type-label text-muted">
           <span className="font-serif text-[14px] italic">Index, a daily handbook</span>
+          <Link href="/extension" prefetch={false} className="hover:text-primary">
+            New tab extension
+          </Link>
           <span className="contents [@media(hover:none)]:hidden">
             {SHORTCUTS.map(([keys, label]) => (
               <span key={label} className="hidden items-center gap-1.5 sm:inline-flex">

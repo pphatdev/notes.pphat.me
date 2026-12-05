@@ -41,6 +41,7 @@ A keyboard-first home for your bookmarks, today's tasks and quick notes.
 | `/today` | Tasks for any day, open tasks carried over from earlier days, an inbox of undated tasks |
 | `/notes` | Markdown notes: pin, search and edit |
 | `/search` | Search across notes and bookmarks, including domains and `#tags` |
+| `/extension` | Download and install steps for the new tab extension |
 
 ## Keyboard shortcuts
 
@@ -56,6 +57,23 @@ A keyboard-first home for your bookmarks, today's tasks and quick notes.
 | `⌘S` | Save the open note |
 
 Use `Ctrl` instead of `⌘` on Windows and Linux. Single-key shortcuts are ignored while you're typing.
+
+## New tab extension
+
+[`extension/`](extension) is a small Manifest V3 extension (Chrome, Edge, Brave and Firefox 115+) that opens
+the app in every new tab, like daily.dev.
+
+- **No browser store needed.** Every deploy builds the zip (`pnpm ext:zip`) and the app serves it from
+  [notes.pphat.me/extension](https://notes.pphat.me/extension), with install steps.
+- **Chrome, Edge, Brave**: unzip it, open `chrome://extensions`, turn on **Developer mode**, click
+  **Load unpacked** and pick the folder (or the `extension/` folder in this repo).
+- **Firefox**: **Load Temporary Add-on** in `about:debugging#/runtime/this-firefox` (gone after a restart).
+  Regular Firefox only keeps signed add-ons; Developer Edition and Nightly can keep it unsigned.
+- **Point it elsewhere**: the extension's options take any https address, or `http://localhost:3001` while
+  developing.
+
+The new tab opens the site itself rather than framing it, so sign-in and cookies work as usual and the app
+keeps refusing to be framed (`frame-ancestors 'none'`). The trade-off: the address bar shows the URL.
 
 ## Tech stack
 
@@ -102,6 +120,7 @@ src/
     ├── api.ts            # typed API client
     ├── session.ts        # tokens, refresh, sign-in
     └── schemas.ts        # Zod schemas for API data
+extension/                # new tab browser extension (Manifest V3)
 test/                     # Vitest unit tests
 docs/                     # README images
 ```
@@ -139,6 +158,7 @@ The app works signed out straight away. To sign in, use an account in the API's 
 | `pnpm preview` | OpenNext build, run locally in workerd |
 | `pnpm run deploy` | Build and deploy the worker |
 | `pnpm cf-typegen` | Regenerate binding types after changing `wrangler.jsonc` |
+| `pnpm ext:zip` | Pack the new tab extension into `public/downloads/` (also runs on preview and deploy) |
 
 ## Deploying
 
