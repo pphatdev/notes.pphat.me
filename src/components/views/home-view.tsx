@@ -18,7 +18,12 @@ export const HOME_LINKS_LIMIT = 100;
 /** Three rows of the 4-column grid. */
 const HOME_LINKS_SHOWN = 12;
 /** Bookmark grid: 1 column on phones, 2 on tablets, 4 on the 960px column. */
-const GRID = "grid gap-3 sm:grid-cols-2 lg:grid-cols-4";
+const GRID = "grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4";
+/** Folder tab: quiet text, the current one on a soft fill. */
+const tab = (current: boolean) =>
+  `inline-flex h-8 items-center gap-1.5 rounded px-2.5 text-[13px] font-medium transition-colors duration-120 ease-out ${
+    current ? "bg-surface-high text-on-surface" : "text-muted hover:bg-surface-container hover:text-on-surface"
+  }`;
 export const HOME_NOTES_SHOWN = 9;
 const TASKS_SHOWN = 5;
 
@@ -99,8 +104,8 @@ export function HomeView({
         <SectionHeading id="links-heading" title="Bookmarks" count={data.allLinksTotal}>
           {folders.length ? (
             // Plain links (?lc=), so filtering works before hydration. Pinned folders come first.
-            <nav aria-label="Bookmark folders" className="flex flex-wrap gap-1.5">
-              <Link href="/#links-heading" prefetch={false} aria-current={active ? undefined : "page"} className="chip h-8 px-3">
+            <nav aria-label="Bookmark folders" className="flex flex-wrap gap-0.5">
+              <Link href="/#links-heading" prefetch={false} aria-current={active ? undefined : "page"} className={tab(!active)}>
                 All
               </Link>
               {folders.map((folder) => (
@@ -109,15 +114,15 @@ export function HomeView({
                   href={`/?lc=${encodeURIComponent(folder.name)}#links-heading`}
                   prefetch={false}
                   aria-current={active === folder.name ? "page" : undefined}
-                  className="chip h-8 px-3"
+                  className={tab(active === folder.name)}
                 >
                   {folder.pinned ? (
                     <>
-                      <PinIcon className="size-3 shrink-0" />
+                      <PinIcon className="size-3 shrink-0 text-accent" />
                       <span className="sr-only">Pinned:</span>
                     </>
                   ) : folder.color ? (
-                    <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${FOLDER_STYLES[folder.color].swatch}`} />
+                    <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${FOLDER_STYLES[folder.color].swatch}`} />
                   ) : null}
                   <span className="max-w-[14ch] truncate">{folder.name}</span>
                 </Link>
@@ -130,7 +135,7 @@ export function HomeView({
           <ul className={GRID}>
             {shown.slice(0, HOME_LINKS_SHOWN).map((link) => (
               <li key={link.id}>
-                <QuickLinkCard link={link} guest={guest} />
+                <QuickLinkCard link={link} guest={guest} size="sm" />
               </li>
             ))}
           </ul>

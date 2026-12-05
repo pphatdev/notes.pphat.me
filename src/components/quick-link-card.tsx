@@ -26,14 +26,15 @@ export function QuickLinkCard({
     const tile = (
       <>
         <SiteIcon link={link} size={size} remote={!guest} />
-        <span className="ml-3 block min-w-0 flex-1">
-          <span className="block truncate leading-5 font-medium transition-colors duration-120 ease-out group-hover:text-primary">{linkDisplayTitle(link)}</span>
-          <span className="type-mono mt-0.5 block truncate text-muted">{domain}</span>
+        <span className="block min-w-0 flex-1">
+          <span className="block truncate text-[14px] leading-5 font-medium transition-colors duration-120 ease-out group-hover:text-primary">{linkDisplayTitle(link)}</span>
+          <span className="type-mono block truncate text-muted">{domain}</span>
         </span>
-        <ArrowUpRightIcon className="ml-2 size-3.5 shrink-0 text-muted opacity-60 transition-[color,opacity,translate] duration-120 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary group-hover:opacity-100" />
+        {/* Out of the flow: titles get the full width; the arrow only shows on hover/focus. */}
+        <ArrowUpRightIcon className="absolute top-2.5 right-2.5 size-3 text-primary opacity-0 transition-opacity duration-120 ease-out group-hover:opacity-100 group-focus-visible:opacity-100" />
       </>
     );
-    const cls = "flex h-full p-3.5";
+    const cls = "relative flex h-full items-center gap-3 px-3 py-2.5";
     return href ? (
       <a href={href} target="_blank" rel="noopener noreferrer" title={link.url} className={`card-interactive group ${cls}`}>
         {tile}
