@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FOLDER_COLORS } from "./folders";
 
 /** Response contracts for api.pphat.me /v1/api/notes and /v1/api/tasks. */
 
@@ -46,12 +47,22 @@ export const NOTE_TITLE_MAX = 200;
 export const NOTE_CONTENT_MAX = 50_000;
 export const TASK_TITLE_MAX = 500;
 
+/** Which icon a link shows: the site's own (auto), a tech-stack logo, or an upload. */
+export const linkIconSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("auto") }),
+  z.object({ kind: z.literal("tech"), techId: z.number(), name: z.string(), logoUrl: z.string() }),
+  z.object({ kind: z.literal("upload"), url: z.string() }),
+]);
+export type LinkIcon = z.infer<typeof linkIconSchema>;
+
 export const linkSchema = z.object({
   id: z.string(),
   url: z.string(),
   title: z.string(),
   category: z.string(),
   pinned: z.boolean(),
+  // Older API builds don't send it yet.
+  icon: linkIconSchema.default({ kind: "auto" }),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -68,9 +79,25 @@ export const linkListSchema = z.object({
 });
 
 export const linkCategoriesSchema = z.object({
-  data: z.array(z.object({ name: z.string(), count: z.number() })),
+  data: z.array(
+    z.object({
+      name: z.string(),
+      count: z.number(),
+      // Unknown or missing (older API) → default colour.
+      color: z.enum(FOLDER_COLORS).nullable().catch(null).default(null),
+      // Missing (older API) → not pinned.
+      pinned: z.boolean().catch(false).default(false),
+    }),
+  ),
 });
 
 export const LINK_URL_MAX = 2048;
 export const LINK_TITLE_MAX = 200;
 export const LINK_CATEGORY_MAX = 40;
+/** Same cap as the API (raw bytes). */
+export const LINK_ICON_MAX_BYTES = 64 * 1024;
+
+export const techStackListSchema = z.object({
+  data: z.array(z.object({ id: z.number(), name: z.string(), logoUrl: z.string(), status: z.number() })),
+});
+export type TechStack = z.infer<typeof techStackListSchema>["data"][number];

@@ -67,6 +67,14 @@ export function Shortcuts() {
 
       if (mod || e.altKey || isTyping(e.target)) return;
 
+      // H: back to the home index (already there: back to the top).
+      if (key === "h") {
+        e.preventDefault();
+        if (window.location.pathname === "/" && !window.location.search) window.scrollTo({ top: 0, behavior: "smooth" });
+        else router.push("/");
+        return;
+      }
+
       const focus = FOCUS_KEYS[key];
       if (focus) {
         e.preventDefault();

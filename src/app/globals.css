@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
 /*
- * "Index — Personal Desk" layout, in the pphat.me blog palette:
- * deep teal primary (blog hsl(163 96% 25%)), zinc neutrals, white / slate
- * backgrounds, cyan for category tags, red for destructive, amber only for
- * overdue warnings. Tonal layering instead of shadows. Tokens switch with
- * prefers-color-scheme. Dark primary is lighter so text keeps AA contrast.
+ * Editorial handbook: a printed field guide on screen. Warm paper neutrals, Newsreader
+ * serif headings with an italic accent word, Poppins body, mono for numbers and margin
+ * notes, hairline rules and numbered chapters, small radii instead of pills. The deep
+ * teal primary carries over from pphat.me. Cyan for category tags, red for destructive,
+ * amber only for overdue warnings. Tokens switch with prefers-color-scheme; dark primary
+ * is lighter so text keeps AA contrast.
  */
 
 :root {
@@ -25,19 +26,19 @@
   --on-error-container: #991b1b;
   --accent: #037d5a;
 
-  --background: #ffffff;
-  --surface: #ffffff;
-  --surface-lowest: #ffffff;
-  --surface-low: #fafafa;
-  --surface-container: #f4f4f5;
-  --surface-high: #e4e4e7;
-  --surface-highest: #d4d4d8;
-  --on-surface: #19191f;
-  --on-surface-variant: #3f3f46;
-  --muted: #71717a;
-  --outline: #a1a1aa;
-  --border-subtle: #e4e4e7;
-  --border-strong: #d4d4d8;
+  --background: #fbfaf6;
+  --surface: #fbfaf6;
+  --surface-lowest: #fffefb;
+  --surface-low: #f5f3ee;
+  --surface-container: #efece5;
+  --surface-high: #e5e1d8;
+  --surface-highest: #d6d1c4;
+  --on-surface: #1c1b18;
+  --on-surface-variant: #45423b;
+  --muted: #7a766c;
+  --outline: #a39e92;
+  --border-subtle: #e7e3da;
+  --border-strong: #d3cdbf;
   --focus-ring: color-mix(in srgb, var(--primary) 28%, transparent);
 }
 
@@ -59,26 +60,26 @@
     --on-error-container: #fee2e2;
     --accent: #34d3a3;
 
-    --background: #19191f;
-    --surface: #19191f;
-    --surface-lowest: #1f1f26;
-    --surface-low: #1d1d23;
-    --surface-container: #25252d;
-    --surface-high: #2e2e36;
-    --surface-highest: #3a3a43;
-    --on-surface: #fafafa;
-    --on-surface-variant: #d4d4d8;
-    --muted: #a1a1aa;
-    --outline: #71717a;
-    --border-subtle: #2e2e36;
-    --border-strong: #3f3f46;
+    --background: #171614;
+    --surface: #171614;
+    --surface-lowest: #1e1d1a;
+    --surface-low: #1b1a17;
+    --surface-container: #262420;
+    --surface-high: #302d28;
+    --surface-highest: #3d3a33;
+    --on-surface: #f3f0e8;
+    --on-surface-variant: #d6d1c4;
+    --muted: #a19c90;
+    --outline: #77726a;
+    --border-subtle: #2c2a25;
+    --border-strong: #403c35;
     --focus-ring: color-mix(in srgb, var(--primary) 35%, transparent);
   }
 }
 
 @theme inline {
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-poppins), var(--font-kantumruy), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, "Times New Roman", serif;
   --font-mono: var(--font-source-code-pro), ui-monospace, SFMono-Regular, monospace;
 
   --color-primary: var(--primary);
@@ -108,10 +109,14 @@
   --color-border-subtle: var(--border-subtle);
   --color-border-strong: var(--border-strong);
 
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  /* One radius scale so nested shapes line up (outer = inner + padding):
+     4 tags, kbd, tiny icons · 6 controls and icon tiles · 8 cards and alerts · 12 large tiles.
+     Circles only where the shape means something (task checkboxes, colour swatches). */
+  --radius-sm: 4px;
+  --radius: 6px;
+  /* Cards. Inner hover backgrounds that meet a card edge use this minus the 1px border. */
+  --radius-md: 8px;
+  --radius-lg: 12px;
 
   --ease-out-std: cubic-bezier(0.2, 0, 0, 1);
 }
@@ -126,45 +131,69 @@ body {
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 22px;
-  font-feature-settings: "ss01", "cv11";
 }
 
 ::selection {
   background: color-mix(in srgb, var(--primary-container) 22%, transparent);
 }
 
-:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+/* In the base layer so component utilities (e.g. field-bare inside a card that shows
+   its own focus-within ring) can turn it off; unlayered it beat every utility. */
+@layer base {
+  /* Clear the sticky masthead when jumping to a chapter. */
+  main h2[id] {
+    scroll-margin-top: 5rem;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 }
 
 /* ---------------------------------------------------------------- type */
 
+/* Editorial headings: Newsreader, medium weight, slightly tight. */
 @utility type-display {
   font-family: var(--font-serif);
-  font-size: 30px;
-  line-height: 36px;
-  letter-spacing: -0.25px;
-  font-weight: 400;
+  font-size: 36px;
+  line-height: 42px;
+  letter-spacing: -0.02em;
+  font-weight: 500;
   @media (width >= 40rem) {
-    font-size: 40px;
-    line-height: 44px;
-    letter-spacing: -0.5px;
+    font-size: 46px;
+    line-height: 52px;
   }
 }
 
 @utility type-headline {
   font-family: var(--font-serif);
-  font-size: 28px;
-  line-height: 34px;
-  letter-spacing: -0.2px;
+  font-size: 26px;
+  line-height: 32px;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+}
+
+/* The accent word in a heading: serif italic in the primary colour. */
+@utility type-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
   font-weight: 400;
+  color: var(--primary);
+}
+
+/* The blog's heading accent: last word in a sky → teal → green gradient. */
+@utility text-gradient {
+  background-image: linear-gradient(to right, #0ea5e9, #14b8a6, #22c55e);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
 
 @utility type-title {
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 @utility type-body-sm {
@@ -189,27 +218,43 @@ body {
 
 /* ---------------------------------------------------------------- surfaces */
 
+/* Blog card: large radius, faint ring (foreground/10), no shadow. */
 @utility card {
   background: var(--surface-lowest);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
 }
 
+/* Blog article card hover: a 2px primary/50 ring. */
 @utility card-interactive {
   background: var(--surface-lowest);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   transition:
-    border-color 120ms ease-out,
-    background-color 120ms ease-out;
+    border-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    translate 200ms ease-out;
   &:hover {
-    border-color: var(--border-strong);
+    border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 50%, transparent);
   }
   &:focus-visible {
     border-color: var(--primary);
     outline: none;
     box-shadow: 0 0 0 3px var(--focus-ring);
   }
+}
+
+/* Frosted pill used by the floating header (blog navbar). */
+@utility glass {
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, var(--on-surface) 10%, transparent);
+  box-shadow:
+    0 0 24px rgb(34 42 53 / 0.06),
+    0 1px 1px rgb(0 0 0 / 0.05),
+    0 16px 68px rgb(47 48 55 / 0.05);
 }
 
 @utility enter {
@@ -234,12 +279,13 @@ body {
 
 /* ---------------------------------------------------------------- inputs */
 
+/* Blog input: a pill with a primary/50 focus ring. */
 @utility field {
   width: 100%;
   border-radius: var(--radius);
   border: 1px solid var(--border-subtle);
   background: var(--surface-lowest);
-  padding: 9px 12px;
+  padding: 9px 16px;
   color: var(--on-surface);
   transition:
     border-color 120ms ease-out,
@@ -249,6 +295,14 @@ body {
   }
   &:hover {
     border-color: var(--border-strong);
+  }
+  /* Keep browser autofill on the theme instead of its pale blue/yellow fill. */
+  &:-webkit-autofill,
+  &:-webkit-autofill:hover,
+  &:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--on-surface);
+    caret-color: var(--on-surface);
+    transition: background-color 9999s ease-out 0s;
   }
   &:focus {
     outline: none;
@@ -272,6 +326,7 @@ body {
 
 /* ---------------------------------------------------------------- buttons */
 
+/* Blog buttons: pills. Primary is solid teal with a soft ring on hover. */
 @utility btn-primary {
   display: inline-flex;
   align-items: center;
@@ -279,45 +334,52 @@ body {
   border-radius: var(--radius);
   background: var(--primary);
   color: var(--on-primary);
-  padding: 8px 14px;
+  padding: 8px 16px;
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
+  white-space: nowrap;
   transition:
-    background-color 120ms ease-out,
-    opacity 120ms ease-out;
+    background-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    opacity 200ms ease-out;
   &:hover {
-    background: var(--primary-container);
+    background: color-mix(in srgb, var(--primary) 88%, black);
+    box-shadow: 0 0 0 3px var(--focus-ring);
     @media (prefers-color-scheme: dark) {
-      background: color-mix(in srgb, var(--primary) 85%, white);
+      background: color-mix(in srgb, var(--primary) 88%, white);
     }
   }
   &:disabled {
     opacity: 0.6;
+    box-shadow: none;
   }
 }
 
+/* Blog "outline" button: foreground/10 border, foreground/10 fill and primary text on hover. */
 @utility btn-secondary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   border-radius: var(--radius);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-lowest);
+  border: 1px solid color-mix(in srgb, var(--on-surface) 10%, transparent);
+  background: transparent;
   color: var(--on-surface);
-  padding: 7px 12px;
+  padding: 7px 14px;
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
+  white-space: nowrap;
   transition:
-    border-color 120ms ease-out,
-    background-color 120ms ease-out;
+    background-color 200ms ease-out,
+    color 200ms ease-out;
   &:hover {
-    border-color: var(--border-strong);
-    background: var(--surface-low);
+    background: color-mix(in srgb, var(--on-surface) 7%, transparent);
+    color: var(--primary);
   }
 }
 
+/* Ghost icon button: primary tint on hover. */
 @utility btn-icon {
   display: inline-grid;
   place-items: center;
@@ -326,11 +388,11 @@ body {
   border-radius: var(--radius);
   color: var(--muted);
   transition:
-    background-color 120ms ease-out,
-    color 120ms ease-out;
+    background-color 200ms ease-out,
+    color 200ms ease-out;
   &:hover {
-    background: var(--surface-container);
-    color: var(--on-surface);
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+    color: var(--primary);
   }
 }
 
@@ -352,9 +414,9 @@ body {
   align-items: center;
   gap: 6px;
   height: 32px;
-  border-radius: 9999px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-lowest);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--on-surface) 10%, transparent);
+  background: transparent;
   padding: 0 14px;
   font-size: 14px;
   line-height: 20px;
@@ -365,7 +427,7 @@ body {
     background-color 120ms ease-out,
     color 120ms ease-out;
   &:hover {
-    border-color: var(--border-strong);
+    background: color-mix(in srgb, var(--on-surface) 7%, transparent);
     color: var(--on-surface);
   }
   &[aria-current="page"],
@@ -376,32 +438,84 @@ body {
   }
 }
 
+/* Blog badge: a small pill. */
 @utility tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   border-radius: var(--radius-sm);
-  padding: 2px 6px;
+  padding: 2px 8px;
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
   letter-spacing: 0.2px;
 }
 
-/* ---------------------------------------------------------------- keyboard hints */
+/* Count at the end of a chapter rule. */
+@utility count-badge {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
 
-kbd {
+/* Small tinted square holding a section or empty-state icon. */
+@utility icon-tile {
   display: inline-grid;
   place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-low);
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+}
+
+/* Running note above a headline: mono, small caps, no box. */
+@utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 16px;
   font-weight: 500;
-  line-height: 1;
-  color: var(--on-surface-variant);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Empty section: dashed outline instead of a filled card, so it reads as "space for something". */
+@utility empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 32px 24px;
+  text-align: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+/* ---------------------------------------------------------------- keyboard hints */
+
+/* In the base layer so utilities such as `hidden` can still override it. */
+@layer base {
+  kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-low);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--on-surface-variant);
+  }
 }

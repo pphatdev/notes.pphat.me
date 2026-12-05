@@ -1,0 +1,124 @@
+import Link from "next/link";
+import type { AppActions } from "@/lib/app-actions";
+import { addDays, dayLabel, longDay } from "@/lib/date";
+import type { Task } from "@/lib/schemas";
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "../icons";
+import { TaskItem } from "../task-item";
+import { GradientTitle } from "../gradient-title";
+
+/** Day planner: the day's tasks (with carried-over open ones) and undated open tasks. */
+export function TodayView({
+  day,
+  inbox,
+  date,
+  today,
+  focus,
+  actions,
+}: {
+  day: Task[];
+  inbox: Task[];
+  date: string;
+  today: string;
+  focus?: string;
+  actions: AppActions;
+}) {
+  const open = day.filter((t) => !t.done).length;
+  const done = day.length - open;
+
+  return (
+    <main className="max-w-3xl">
+      <section aria-labelledby="day-heading" className="space-y-6">
+        <div className="flex items-end gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="type-mono mb-1 text-muted">{longDay(date)}</p>
+            <h1 id="day-heading" className="type-display">
+              <GradientTitle text={dayLabel(date, today)} />
+            </h1>
+          </div>
+          <div className="flex items-center gap-1">
+            {date !== today ? (
+              <Link href="/today" prefetch={false} className="btn-secondary mr-1">
+                Today
+              </Link>
+            ) : null}
+            <Link
+              id="prev-day"
+              href={`/today?date=${addDays(date, -1)}`}
+              prefetch={false}
+              className="btn-icon"
+              aria-label="Previous day"
+              title="Previous day  ["
+            >
+              <ChevronLeftIcon />
+            </Link>
+            <Link
+              id="next-day"
+              href={`/today?date=${addDays(date, 1)}`}
+              prefetch={false}
+              className="btn-icon"
+              aria-label="Next day"
+              title="Next day  ]"
+            >
+              <ChevronRightIcon />
+            </Link>
+          </div>
+        </div>
+
+        <form
+          action={actions.createTask}
+          className="card flex items-center gap-3 px-4 transition-[border-color,box-shadow] duration-120 ease-out focus-within:border-primary focus-within:shadow-[0_0_0_3px_var(--focus-ring)]"
+        >
+          <PlusIcon className="shrink-0 text-muted" />
+          <input type="hidden" name="dueDate" value={date} />
+          <input
+            id="quick-task"
+            name="title"
+            placeholder={date === today ? "Add a task for today" : `Add a task for ${dayLabel(date, today)}`}
+            aria-label="New task"
+            autoComplete="off"
+            autoFocus={focus === "task"}
+            maxLength={500}
+            className="field-bare h-12"
+          />
+          <kbd aria-hidden="true" className="[@media(hover:none)]:hidden">
+            T
+          </kbd>
+        </form>
+
+        <div className="card overflow-hidden">
+          <div className="flex items-center justify-between border-b border-border-subtle bg-surface-low px-4 py-2.5">
+            <h2 className="type-label text-on-surface-variant">Tasks</h2>
+            <p className="type-mono text-muted">
+              {open} open · {done} done
+            </p>
+          </div>
+          {day.length ? (
+            <ul className="divide-y divide-border-subtle">
+              {day.map((task) => (
+                <TaskItem key={task.id} task={task} viewDate={date} today={today} actions={actions} />
+              ))}
+            </ul>
+          ) : (
+            <p className="px-4 py-8 text-center text-muted">
+              Nothing planned. Press <kbd>T</kbd> to add a task.
+            </p>
+          )}
+        </div>
+
+        {inbox.length ? (
+          <div className="card overflow-hidden">
+            <div className="flex items-center justify-between border-b border-border-subtle bg-surface-low px-4 py-2.5">
+              <h2 className="type-label text-on-surface-variant">No date</h2>
+              <p className="type-mono text-muted">{inbox.length}</p>
+            </div>
+            <ul className="divide-y divide-border-subtle">
+              {inbox.map((task) => (
+                <TaskItem key={task.id} task={task} viewDate={date} today={today} actions={actions} />
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </section>
+    </main>
+  );
+}

@@ -1,47 +1,56 @@
-import { redirect } from "next/navigation";
+import { GuestImportBanner } from "@/components/guest/guest-chrome";
+import { PageTab } from "@/components/page-tab";
 import { Shortcuts } from "@/components/shortcuts";
-import { SiteHeader } from "@/components/site-header";
-import { appTimeZone } from "@/lib/config";
 import { hasSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 const SHORTCUTS: Array<[keys: string[], label: string]> = [
+  [["H"], "Home"],
   [["⌘K"], "Search"],
   [["N"], "Quick note"],
   [["T"], "New task"],
-  [["L"], "Add link"],
+  [["L"], "Add bookmark"],
   [["⌘↵"], "Save"],
   [["⌘S"], "Save note"],
 ];
 
+/** Editorial handbook: one centred reading column, the menu dock in the top-right corner, a colophon with the shortcuts. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  if (!(await hasSession())) redirect("/login");
-  const timeZone = await appTimeZone();
-  const dateLabel = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", month: "short", day: "numeric" }).format(
-    new Date(),
-  );
+  // Signed out is a mode, not a dead end: pages keep data in this browser instead (lib/guest).
+  const guest = !(await hasSession());
 
   return (
     <div className="flex min-h-dvh flex-col">
       <Shortcuts />
-      <div className="border-b border-border-subtle bg-surface-low/60">
-        <div className="mx-auto max-w-6xl px-4 sm:px-8">
-          <SiteHeader dateLabel={dateLabel} />
-        </div>
+
+      <div className="relative mx-auto w-full max-w-[960px] flex-1 px-5 pt-20 pb-12 sm:px-8 sm:py-20">
+        <PageTab guest={guest} />
+        {guest ? (
+          <p role="note" className="mb-10 border-l-2 border-primary pl-3 text-[13px] leading-5 text-on-surface-variant">
+            <span className="font-medium text-on-surface">Saved in this browser only.</span> Sign in to keep your notes, tasks and bookmarks in your
+            account.
+          </p>
+        ) : (
+          <GuestImportBanner />
+        )}
+        {children}
       </div>
 
-      <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-8 sm:py-12">{children}</div>
-
-      <footer className="mx-auto hidden w-full max-w-6xl flex-wrap gap-x-5 gap-y-2 border-t border-border-subtle px-4 py-5 type-label text-muted sm:flex sm:px-8 [@media(hover:none)]:hidden">
-        {SHORTCUTS.map(([keys, label]) => (
-          <span key={label} className="inline-flex items-center gap-1.5">
-            {keys.map((k) => (
-              <kbd key={k}>{k}</kbd>
+      <footer className="mx-auto w-full max-w-[1080px] px-5 sm:px-8">
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 py-6 type-label text-muted">
+          <span className="font-serif text-[14px] italic">Index, a daily handbook</span>
+          <span className="contents [@media(hover:none)]:hidden">
+            {SHORTCUTS.map(([keys, label]) => (
+              <span key={label} className="hidden items-center gap-1.5 sm:inline-flex">
+                {keys.map((k) => (
+                  <kbd key={k}>{k}</kbd>
+                ))}
+                {label}
+              </span>
             ))}
-            {label}
           </span>
-        ))}
+        </div>
       </footer>
     </div>
   );

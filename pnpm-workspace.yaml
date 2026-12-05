@@ -4,6 +4,10 @@ allowBuilds:
   workerd: true
 
 # Same patched transitive versions as blog.pphat.me (see its pnpm-workspace.yaml).
+minimumReleaseAgeExclude:
+  - '@opennextjs/aws@4.2.2'
+  - '@opennextjs/cloudflare@1.20.20'
+
 overrides:
   # GHSA-3g3m-2fjr-6pw4 (glob), GHSA-g3hv-75wg-m249 (minimatch <11.0.1 via glob 13).
   '@opennextjs/cloudflare>glob': ^14.0.6

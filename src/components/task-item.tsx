@@ -1,19 +1,29 @@
-import { deleteTask, moveTask, setTaskDone } from "@/app/(app)/actions";
+import type { AppActions } from "@/lib/app-actions";
 import { addDays, shortDay } from "@/lib/date";
 import type { Task } from "@/lib/schemas";
 import { ArrowRightIcon, CheckIcon, TrashIcon } from "./icons";
 
 /**
- * One task row. Every control is a plain form posting to a server action, so
- * it works before hydration. Row actions show on hover/focus (always on touch).
+ * One task row. Every control is a plain form (a server action signed in, so it
+ * works before hydration; a browser-only action signed out). Row actions show on hover/focus (always on touch).
  */
-export function TaskItem({ task, viewDate, today }: { task: Task; viewDate: string; today: string }) {
+export function TaskItem({
+  task,
+  viewDate,
+  today,
+  actions,
+}: {
+  task: Task;
+  viewDate: string;
+  today: string;
+  actions: Pick<AppActions, "setTaskDone" | "moveTask" | "deleteTask">;
+}) {
   const isPlannedHere = task.dueDate === viewDate;
   const hereLabel = viewDate === today ? "Move to today" : `Move to ${shortDay(viewDate, today)}`;
 
   return (
     <li className="group enter flex items-center gap-3 px-4 py-1.5 transition-colors duration-120 ease-out hover:bg-surface-low">
-      <form action={setTaskDone.bind(null, task.id, !task.done)} className="flex">
+      <form action={actions.setTaskDone.bind(null, task.id, !task.done)} className="flex">
         <button
           type="submit"
           aria-label={task.done ? `Mark "${task.title}" as not done` : `Mark "${task.title}" as done`}
@@ -36,20 +46,20 @@ export function TaskItem({ task, viewDate, today }: { task: Task; viewDate: stri
 
       <div className="flex shrink-0 items-center opacity-0 transition-opacity duration-120 ease-out group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
         {!task.done && !isPlannedHere ? (
-          <form action={moveTask.bind(null, task.id, viewDate)}>
+          <form action={actions.moveTask.bind(null, task.id, viewDate)}>
             <button type="submit" className="btn-icon" aria-label={hereLabel} title={hereLabel}>
               <ArrowRightIcon />
             </button>
           </form>
         ) : null}
         {!task.done ? (
-          <form action={moveTask.bind(null, task.id, addDays(viewDate, 1))}>
+          <form action={actions.moveTask.bind(null, task.id, addDays(viewDate, 1))}>
             <button type="submit" className="btn-icon type-mono" aria-label="Move to the next day" title="Move to the next day">
               +1d
             </button>
           </form>
         ) : null}
-        <form action={deleteTask.bind(null, task.id)}>
+        <form action={actions.deleteTask.bind(null, task.id)}>
           <button
             type="submit"
             className="btn-icon hover:text-error"

@@ -29,3 +29,25 @@ export function accessTokenMaxAge(token: string, nowSeconds: number = Math.floor
     return FALLBACK_ACCESS_MAX_AGE;
   }
 }
+
+/** Cookie that marks a GitHub sign-in this browser started; holds the post-login path. */
+export const OAUTH_PENDING_COOKIE = "notes_oauth";
+/** Long enough to approve the app on GitHub, short enough not to linger. */
+export const OAUTH_PENDING_MAX_AGE = 10 * 60;
+
+/** API endpoint that starts GitHub sign-in and returns to `callbackUrl` (must be allowlisted by the API). */
+export function githubStartUrl(apiUrl: string, callbackUrl: string): string {
+  const url = new URL("/v1/api/auth/github", apiUrl);
+  url.searchParams.set("return_to", callbackUrl);
+  return url.toString();
+}
+
+/** Same-origin check for state-changing routes: the Origin header must match this host. */
+export function isSameOrigin(origin: string | null, secFetchSite: string | null, host: string): boolean {
+  if (!origin) return secFetchSite === "same-origin";
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}

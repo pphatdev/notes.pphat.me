@@ -1,14 +1,14 @@
 "use client";
 
 import { useActionState } from "react";
-import type { SaveNoteState } from "../../actions";
+import type { SaveNoteState } from "@/lib/app-actions";
 import type { Note } from "@/lib/schemas";
 
 type SaveAction = (prev: SaveNoteState, formData: FormData) => Promise<SaveNoteState>;
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
 
-/** `save` is bound to the note id on the server (see page.tsx). */
+/** `save` is bound to the note id (a server action signed in, browser-only signed out). */
 export function NoteEditor({ note, save, lastEdited }: { note: Note; save: SaveAction; lastEdited: string }) {
   const [state, action, pending] = useActionState<SaveNoteState, FormData>(save, { savedAt: null, error: null });
 

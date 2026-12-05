@@ -58,6 +58,20 @@ export async function signIn(email: string, password: string): Promise<string | 
 }
 
 /**
+ * Finish an OAuth sign-in (GitHub): confirm the tokens from the callback fragment with
+ * `/auth/me`, so forged or foreign tokens are refused, then store them. Returns false if
+ * the API rejects them. Only callable where cookies can be set (route handler).
+ */
+export async function signInWithTokens(tokens: unknown): Promise<boolean> {
+  const parsed = tokenPairSchema.safeParse(tokens);
+  if (!parsed.success) return false;
+  const res = await apiFetch("/auth/me", { headers: { Authorization: `Bearer ${parsed.data.accessToken}` } });
+  if (!res.ok) return false;
+  await storeTokens(parsed.data);
+  return true;
+}
+
+/**
  * Exchange the refresh cookie for a new token pair. Returns false (and clears
  * the session) if there is no refresh token or the API refuses it.
  * Only callable where cookies can be set (server action / route handler).

@@ -13,7 +13,9 @@ export function contentSecurityPolicy({ dev = false } = {}) {
     "default-src": ["'self'"],
     "script-src": ["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : [])],
     "style-src": ["'self'", "'unsafe-inline'"],
-    "img-src": ["'self'", "data:"],
+    // pphat.me hosts the tech-stack logos; uploaded link icons live in a public GitHub
+    // assets repo (raw.githubusercontent.com serves them with nosniff + a sandbox CSP).
+    "img-src": ["'self'", "data:", "https://pphat.me", "https://raw.githubusercontent.com"],
     "font-src": ["'self'"],
     "connect-src": ["'self'", ...(dev ? ["ws:"] : [])],
     "frame-ancestors": ["'none'"],
