@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Index options</title>
+    <meta name="color-scheme" content="light dark" />
+    <style>
+      body { font: 14px/1.5 system-ui, sans-serif; margin: 16px; min-width: 360px; }
+      label { display: block; font-weight: 600; margin-bottom: 6px; }
+      input { box-sizing: border-box; width: 100%; padding: 8px 10px; font: inherit; border: 1px solid #8884; border-radius: 6px; }
+      .row { display: flex; gap: 8px; margin-top: 10px; }
+      button { padding: 6px 12px; font: inherit; border-radius: 6px; border: 1px solid #8884; background: transparent; cursor: pointer; }
+      button[type="submit"] { background: #0f7a55; border-color: #0f7a55; color: #fff; }
+      p { margin: 8px 0 0; color: #777; }
+      #status { min-height: 1.5em; }
+    </style>
+    <script type="module" src="options.js"></script>
+  </head>
+  <body>
+    <form id="form">
+      <label for="url">New tab opens</label>
+      <input id="url" name="url" type="url" required spellcheck="false" autocomplete="off" />
+      <p>An https address, or http://localhost for development.</p>
+      <div class="row">
+        <button type="submit">Save</button>
+        <button type="button" id="reset">Use notes.pphat.me</button>
+      </div>
+      <p id="status" role="status"></p>
+    </form>
+  </body>
+</html>

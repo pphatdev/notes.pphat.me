@@ -11,8 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "preview": "pnpm ext:zip && opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "pnpm ext:zip && opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "ext:zip": "mkdir -p public/downloads && rm -f public/downloads/notes-newtab-extension.zip && cd extension && zip -qr ../public/downloads/notes-newtab-extension.zip . -x '.*'",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
