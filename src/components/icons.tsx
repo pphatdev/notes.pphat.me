@@ -157,3 +157,17 @@ export const PaletteIcon = (p: IconProps) => (
     <circle cx="10.5" cy="5.6" r=".6" fill="currentColor" />
   </Svg>
 );
+
+export const CalendarCheckIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="2.5" y="3.5" width="11" height="10" rx="2" />
+    <path d="M5.5 2v3M10.5 2v3M2.5 7h11M6 10.25l1.25 1.25L10 9" />
+  </Svg>
+);
+
+export const InfoIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="8" cy="8" r="6" />
+    <path d="M8 7.5V11M8 5h.01" />
+  </Svg>
+);

@@ -13,32 +13,33 @@ const STORAGE_KEY = "notes.links.open";
  * one open at a time, closed by an outside click, Escape, or choosing a colour.
  */
 export function LinkTreeControls({ treeId, forceOpen, showButtons = true }: { treeId: string; forceOpen: boolean; showButtons?: boolean }) {
+  // Listeners sit on the document and look the tree up on each event: the tree only exists
+  // once there's a link, and it can appear later without this component remounting.
   useEffect(() => {
-    const tree = document.getElementById(treeId);
-    if (!tree) return;
-    const folders = () => [...tree.querySelectorAll<HTMLDetailsElement>("details[data-folder]")];
+    const tree = () => document.getElementById(treeId);
+    const folders = () => [...(tree()?.querySelectorAll<HTMLDetailsElement>("details[data-folder]") ?? [])];
 
     if (!forceOpen) {
       const opened = new Set(readOpened());
       for (const d of folders()) if (opened.has(d.dataset.folder!)) d.open = true;
     }
 
-    const save = () => {
-      if (forceOpen) return;
+    // `toggle` doesn't bubble, so listen in the capture phase.
+    const save = (e: Event) => {
+      if (forceOpen || !(e.target instanceof HTMLDetailsElement) || !e.target.matches(`#${treeId} details[data-folder]`)) return;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(folders().filter((d) => d.open).map((d) => d.dataset.folder!)));
     };
-    tree.addEventListener("toggle", save, true);
-    return () => tree.removeEventListener("toggle", save, true);
+    document.addEventListener("toggle", save, true);
+    return () => document.removeEventListener("toggle", save, true);
   }, [treeId, forceOpen]);
 
   useEffect(() => {
-    const tree = document.getElementById(treeId);
-    if (!tree) return;
-    const openPickers = () => [...tree.querySelectorAll<HTMLDetailsElement>("details[data-picker][open]")];
+    const pickerSelector = `#${treeId} details[data-picker]`;
+    const openPickers = () => [...document.querySelectorAll<HTMLDetailsElement>(`${pickerSelector}[open]`)];
 
     const onToggle = (e: Event) => {
       const el = e.target;
-      if (!(el instanceof HTMLDetailsElement) || !el.matches("[data-picker]") || !el.open) return;
+      if (!(el instanceof HTMLDetailsElement) || !el.matches(pickerSelector) || !el.open) return;
       for (const d of openPickers()) if (d !== el) d.open = false;
     };
     const onPointerDown = (e: PointerEvent) => {
@@ -53,17 +54,17 @@ export function LinkTreeControls({ treeId, forceOpen, showButtons = true }: { tr
     };
     // Close after the form's data is read (React reads it in its own submit listener).
     const onSubmit = (e: SubmitEvent) => {
-      const picker = (e.target as Element).closest<HTMLDetailsElement>("details[data-picker]");
+      const picker = e.target instanceof Element ? e.target.closest<HTMLDetailsElement>(pickerSelector) : null;
       if (picker) setTimeout(() => (picker.open = false), 0);
     };
 
-    tree.addEventListener("toggle", onToggle, true);
-    tree.addEventListener("submit", onSubmit);
+    document.addEventListener("toggle", onToggle, true);
+    document.addEventListener("submit", onSubmit, true);
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      tree.removeEventListener("toggle", onToggle, true);
-      tree.removeEventListener("submit", onSubmit);
+      document.removeEventListener("toggle", onToggle, true);
+      document.removeEventListener("submit", onSubmit, true);
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };

@@ -1,5 +1,5 @@
 import NextLink from "next/link";
-import { deleteLink, setLinkPinned, updateLink } from "@/app/(app)/actions";
+import type { AppActions } from "@/lib/app-actions";
 import { relativeTime } from "@/lib/date";
 import { linkDisplayTitle, linkDomain, safeHref } from "@/lib/links";
 import type { Link } from "@/lib/schemas";
@@ -14,11 +14,16 @@ import { SiteIcon } from "./site-icon";
 export function LinkRow({
   link,
   timeZone,
+  actions,
+  guest = false,
   compact = false,
   showCategory = true,
 }: {
   link: Link;
   timeZone: string;
+  actions: Pick<AppActions, "setLinkPinned" | "updateLink" | "deleteLink">;
+  /** Signed out: no site logos and no custom icons (both need the API). */
+  guest?: boolean;
   compact?: boolean;
   /** Off inside a category folder, where the folder already says it. */
   showCategory?: boolean;
@@ -29,7 +34,7 @@ export function LinkRow({
 
   return (
     <li className="group enter flex items-center gap-3 px-4 py-2.5 transition-colors duration-120 ease-out hover:bg-surface-low">
-      <SiteIcon link={link} size="sm" />
+      <SiteIcon link={link} size="sm" remote={!guest} />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -74,7 +79,7 @@ export function LinkRow({
         <CopyButton text={link.url} />
         {!compact ? (
           <>
-            <form action={setLinkPinned.bind(null, link.id, !link.pinned)}>
+            <form action={actions.setLinkPinned.bind(null, link.id, !link.pinned)}>
               <button
                 type="submit"
                 className={`btn-icon ${link.pinned ? "text-accent" : ""}`}
@@ -90,7 +95,7 @@ export function LinkRow({
                 <PencilIcon />
               </summary>
               <form
-                action={updateLink.bind(null, link.id)}
+                action={actions.updateLink.bind(null, link.id)}
                 className="card enter absolute right-0 z-10 mt-2 w-72 space-y-2 p-3 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.18)]"
               >
                 <input name="title" defaultValue={link.title} placeholder="Title" aria-label="Title" maxLength={200} className="field h-9 py-1.5" />
@@ -106,14 +111,12 @@ export function LinkRow({
                 <button type="submit" className="btn-primary w-full justify-center">
                   Save link
                 </button>
-                <NextLink
-                  href={`/links/${link.id}/icon`}
-                  prefetch={false}
-                  className="btn-secondary w-full justify-center"
-                >
-                  <SiteIcon link={link} size="xs" />
-                  Change icon
-                </NextLink>
+                {!guest ? (
+                  <NextLink href={`/links/${link.id}/icon`} prefetch={false} className="btn-secondary w-full justify-center">
+                    <SiteIcon link={link} size="xs" />
+                    Change icon
+                  </NextLink>
+                ) : null}
               </form>
             </details>
 
@@ -126,13 +129,13 @@ export function LinkRow({
                 <TrashIcon />
               </summary>
               <form
-                action={deleteLink.bind(null, link.id)}
+                action={actions.deleteLink.bind(null, link.id)}
                 className="card enter absolute right-0 z-10 mt-2 w-56 space-y-3 p-3 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.18)]"
               >
                 <p className="type-body-sm">Delete this link?</p>
                 <button
                   type="submit"
-                  className="w-full rounded-lg bg-error px-3 py-2 text-sm font-medium text-on-error transition-opacity duration-120 ease-out hover:opacity-90"
+                  className="w-full rounded-full bg-error px-3 py-2 text-sm font-medium text-on-error transition-opacity duration-120 ease-out hover:opacity-90"
                 >
                   Delete link
                 </button>

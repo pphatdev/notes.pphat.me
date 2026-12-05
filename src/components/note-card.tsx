@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { setNotePinned } from "@/app/(app)/actions";
+import type { AppActions } from "@/lib/app-actions";
 import { relativeTime } from "@/lib/date";
 import { noteDisplayTitle, noteExcerpt, noteTags } from "@/lib/notes";
 import type { Note } from "@/lib/schemas";
@@ -10,7 +10,15 @@ import { PinFilledIcon, PinIcon } from "./icons";
  * A quick note card: title + pin toggle, excerpt, then #tag, copy and relative time.
  * The title link stretches over the card; the pin and copy controls sit above it.
  */
-export function NoteCard({ note, timeZone }: { note: Note; timeZone: string }) {
+export function NoteCard({
+  note,
+  timeZone,
+  actions,
+}: {
+  note: Note;
+  timeZone: string;
+  actions: Pick<AppActions, "setNotePinned">;
+}) {
   const excerpt = noteExcerpt(note);
   const tag = noteTags(note.content)[0];
 
@@ -22,11 +30,11 @@ export function NoteCard({ note, timeZone }: { note: Note; timeZone: string }) {
     >
       <div className="flex items-start gap-3">
         <h3 className="type-title min-w-0 flex-1 truncate">
-          <Link href={`/notes/${note.id}`} prefetch={false} className="outline-none after:absolute after:inset-0 after:rounded-[12px]">
+          <Link href={`/notes/${note.id}`} prefetch={false} className="outline-none after:absolute after:inset-0 after:rounded-[20px]">
             {noteDisplayTitle(note)}
           </Link>
         </h3>
-        <form action={setNotePinned.bind(null, note.id, !note.pinned)} className="relative z-10 -mt-1 -mr-2">
+        <form action={actions.setNotePinned.bind(null, note.id, !note.pinned)} className="relative z-10 -mt-1 -mr-2">
           <button
             type="submit"
             className={`btn-icon size-8 ${note.pinned ? "text-primary" : ""}`}

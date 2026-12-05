@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
 /*
- * "Index — Personal Desk" layout, in the pphat.me blog palette:
- * deep teal primary (blog hsl(163 96% 25%)), zinc neutrals, white / slate
- * backgrounds, cyan for category tags, red for destructive, amber only for
- * overdue warnings. Tonal layering instead of shadows. Tokens switch with
- * prefers-color-scheme. Dark primary is lighter so text keeps AA contrast.
+ * The pphat.me look (blog.pphat.me): Poppins, deep teal primary (hsl(163 96% 25%)),
+ * zinc neutrals on white / slate, pill-shaped controls, large rounded cards with a
+ * faint ring (no shadow), bold tight headings with the sky → teal → green
+ * gradient, and the dashed grid behind the page. Cyan for category tags, red for
+ * destructive, amber only for overdue warnings. Tokens switch with prefers-color-scheme;
+ * dark primary is lighter so text keeps AA contrast.
  */
 
 :root {
@@ -77,8 +78,7 @@
 }
 
 @theme inline {
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-poppins), var(--font-kantumruy), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
   --font-mono: var(--font-source-code-pro), ui-monospace, SFMono-Regular, monospace;
 
   --color-primary: var(--primary);
@@ -108,10 +108,11 @@
   --color-border-subtle: var(--border-subtle);
   --color-border-strong: var(--border-strong);
 
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  /* Cards. Inner hover backgrounds that meet a card edge use this minus the 1px border. */
+  --radius-md: 20px;
+  --radius-lg: 28px;
 
   --ease-out-std: cubic-bezier(0.2, 0, 0, 1);
 }
@@ -126,7 +127,6 @@ body {
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 22px;
-  font-feature-settings: "ss01", "cv11";
 }
 
 ::selection {
@@ -144,31 +144,38 @@ body {
 
 /* ---------------------------------------------------------------- type */
 
+/* Blog headings: bold, tight tracking (tracking-tighter). */
 @utility type-display {
-  font-family: var(--font-serif);
   font-size: 30px;
-  line-height: 36px;
-  letter-spacing: -0.25px;
-  font-weight: 400;
+  line-height: 38px;
+  letter-spacing: -0.035em;
+  font-weight: 700;
   @media (width >= 40rem) {
-    font-size: 40px;
-    line-height: 44px;
-    letter-spacing: -0.5px;
+    font-size: 38px;
+    line-height: 46px;
   }
 }
 
 @utility type-headline {
-  font-family: var(--font-serif);
-  font-size: 28px;
-  line-height: 34px;
-  letter-spacing: -0.2px;
-  font-weight: 400;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+}
+
+/* The blog's heading accent: last word in a sky → teal → green gradient. */
+@utility text-gradient {
+  background-image: linear-gradient(to right, #0ea5e9, #14b8a6, #22c55e);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
 
 @utility type-title {
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 @utility type-body-sm {
@@ -193,27 +200,43 @@ body {
 
 /* ---------------------------------------------------------------- surfaces */
 
+/* Blog card: large radius, faint ring (foreground/10), no shadow. */
 @utility card {
   background: var(--surface-lowest);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
 }
 
+/* Blog article card hover: a 2px primary/50 ring. */
 @utility card-interactive {
   background: var(--surface-lowest);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   transition:
-    border-color 120ms ease-out,
-    background-color 120ms ease-out;
+    border-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    translate 200ms ease-out;
   &:hover {
-    border-color: var(--border-strong);
+    border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 50%, transparent);
   }
   &:focus-visible {
     border-color: var(--primary);
     outline: none;
     box-shadow: 0 0 0 3px var(--focus-ring);
   }
+}
+
+/* Frosted pill used by the floating header (blog navbar). */
+@utility glass {
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, var(--on-surface) 10%, transparent);
+  box-shadow:
+    0 0 24px rgb(34 42 53 / 0.06),
+    0 1px 1px rgb(0 0 0 / 0.05),
+    0 16px 68px rgb(47 48 55 / 0.05);
 }
 
 @utility enter {
@@ -238,12 +261,13 @@ body {
 
 /* ---------------------------------------------------------------- inputs */
 
+/* Blog input: a pill with a primary/50 focus ring. */
 @utility field {
   width: 100%;
-  border-radius: var(--radius);
+  border-radius: 9999px;
   border: 1px solid var(--border-subtle);
   background: var(--surface-lowest);
-  padding: 9px 12px;
+  padding: 9px 16px;
   color: var(--on-surface);
   transition:
     border-color 120ms ease-out,
@@ -276,65 +300,73 @@ body {
 
 /* ---------------------------------------------------------------- buttons */
 
+/* Blog buttons: pills. Primary is solid teal with a soft ring on hover. */
 @utility btn-primary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border-radius: var(--radius);
+  border-radius: 9999px;
   background: var(--primary);
   color: var(--on-primary);
-  padding: 8px 14px;
+  padding: 8px 16px;
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
+  white-space: nowrap;
   transition:
-    background-color 120ms ease-out,
-    opacity 120ms ease-out;
+    background-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    opacity 200ms ease-out;
   &:hover {
-    background: var(--primary-container);
+    background: color-mix(in srgb, var(--primary) 88%, black);
+    box-shadow: 0 0 0 3px var(--focus-ring);
     @media (prefers-color-scheme: dark) {
-      background: color-mix(in srgb, var(--primary) 85%, white);
+      background: color-mix(in srgb, var(--primary) 88%, white);
     }
   }
   &:disabled {
     opacity: 0.6;
+    box-shadow: none;
   }
 }
 
+/* Blog "outline" button: foreground/10 border, foreground/10 fill and primary text on hover. */
 @utility btn-secondary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border-radius: var(--radius);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-lowest);
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--on-surface) 10%, transparent);
+  background: transparent;
   color: var(--on-surface);
-  padding: 7px 12px;
+  padding: 7px 14px;
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
+  white-space: nowrap;
   transition:
-    border-color 120ms ease-out,
-    background-color 120ms ease-out;
+    background-color 200ms ease-out,
+    color 200ms ease-out;
   &:hover {
-    border-color: var(--border-strong);
-    background: var(--surface-low);
+    background: color-mix(in srgb, var(--on-surface) 7%, transparent);
+    color: var(--primary);
   }
 }
 
+/* Blog "ghost" icon button: round, primary tint on hover. */
 @utility btn-icon {
   display: inline-grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius);
+  border-radius: 9999px;
   color: var(--muted);
   transition:
-    background-color 120ms ease-out,
-    color 120ms ease-out;
+    background-color 200ms ease-out,
+    color 200ms ease-out;
   &:hover {
-    background: var(--surface-container);
-    color: var(--on-surface);
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+    color: var(--primary);
   }
 }
 
@@ -357,8 +389,8 @@ body {
   gap: 6px;
   height: 32px;
   border-radius: 9999px;
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-lowest);
+  border: 1px solid color-mix(in srgb, var(--on-surface) 10%, transparent);
+  background: transparent;
   padding: 0 14px;
   font-size: 14px;
   line-height: 20px;
@@ -369,7 +401,7 @@ body {
     background-color 120ms ease-out,
     color 120ms ease-out;
   &:hover {
-    border-color: var(--border-strong);
+    background: color-mix(in srgb, var(--on-surface) 7%, transparent);
     color: var(--on-surface);
   }
   &[aria-current="page"],
@@ -380,32 +412,105 @@ body {
   }
 }
 
+/* Blog badge: a small pill. */
 @utility tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border-radius: var(--radius-sm);
-  padding: 2px 6px;
+  border-radius: 9999px;
+  padding: 2px 8px;
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
   letter-spacing: 0.2px;
 }
 
-/* ---------------------------------------------------------------- keyboard hints */
-
-kbd {
+/* Count next to a section heading. */
+@utility count-badge {
   display: inline-grid;
   place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-low);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 9999px;
+  background: var(--surface-container);
+  font-size: 12px;
   line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--on-surface-variant);
+}
+
+/* Small tinted square holding a section or empty-state icon. */
+@utility icon-tile {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+}
+
+/* Blog hero eyebrow: a quiet pill above the headline. */
+@utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--on-surface) 10%, transparent);
+  background: color-mix(in srgb, var(--background) 60%, transparent);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+
+/* Empty section: dashed outline instead of a filled card, so it reads as "space for something". */
+@utility empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 32px 24px;
+  text-align: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+/* ---------------------------------------------------------------- keyboard hints */
+
+/* In the base layer so utilities such as `hidden` can still override it. */
+@layer base {
+  kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-low);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--on-surface-variant);
+  }
+}
+
+/* ---------------------------------------------------------------- background */
+
+/* The blog's dashed grid (30px cells, 4/2 dashes, gray-400/30), faded out from the top centre. */
+@utility grid-backdrop {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 640px;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M.5 30V.5H30' fill='none' stroke='%239ca3af' stroke-opacity='.3' stroke-dasharray='4 2'/%3E%3C/svg%3E");
+  mask-image: radial-gradient(520px 340px at 50% 30%, black, transparent);
+  -webkit-mask-image: radial-gradient(520px 340px at 50% 30%, black, transparent);
 }

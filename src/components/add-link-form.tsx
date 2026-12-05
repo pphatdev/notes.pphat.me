@@ -1,14 +1,22 @@
 "use client";
 
 import { useActionState } from "react";
-import { addLink, type AddLinkState } from "@/app/(app)/actions";
+import type { AddLinkState, AppActions } from "@/lib/app-actions";
 import { LinkIcon } from "./icons";
 
 /**
  * Save a link: URL (required), optional title and category. Categories already
  * in use are offered as suggestions. The form remounts (clears) after a save.
  */
-export function AddLinkForm({ categories, autoFocus }: { categories: string[]; autoFocus?: boolean }) {
+export function AddLinkForm({
+  categories,
+  autoFocus,
+  addLink,
+}: {
+  categories: string[];
+  autoFocus?: boolean;
+  addLink: AppActions["addLink"];
+}) {
   const [state, action, pending] = useActionState<AddLinkState, FormData>(addLink, { error: null, savedAt: 0 });
 
   return (

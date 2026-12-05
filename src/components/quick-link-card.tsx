@@ -4,12 +4,12 @@ import { ArrowUpRightIcon } from "./icons";
 import { SiteIcon } from "./site-icon";
 
 /** Compact card for the quick links strip: site icon, title, domain, ↗. Opens in a new tab. */
-export function QuickLinkCard({ link }: { link: Link }) {
+export function QuickLinkCard({ link, guest = false }: { link: Link; guest?: boolean }) {
   const href = safeHref(link.url);
   const domain = linkDomain(link.url);
   const body = (
     <>
-      <SiteIcon link={link} />
+      <SiteIcon link={link} remote={!guest} />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{linkDisplayTitle(link)}</span>
         <span className="type-mono block truncate text-muted">{domain}</span>

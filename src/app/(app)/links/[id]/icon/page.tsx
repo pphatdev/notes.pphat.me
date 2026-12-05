@@ -8,7 +8,7 @@ import { ApiError, api } from "@/lib/api";
 import { faviconSrc, trustedTechLogo } from "@/lib/favicon";
 import { linkDisplayTitle, linkDomain } from "@/lib/links";
 import { LINK_ICON_MAX_BYTES, linkSchema, techStackListSchema } from "@/lib/schemas";
-import { loadWithSession } from "@/lib/session";
+import { hasSession, loadWithSession } from "@/lib/session";
 import { setLinkIcon } from "../../../actions";
 
 export const metadata: Metadata = { title: "Link icon" };
@@ -35,6 +35,24 @@ export default async function LinkIconPage({
 }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
+  if (!(await hasSession())) {
+    return (
+      <main className="card mx-auto max-w-lg space-y-3 p-6">
+        <h1 className="type-headline">Custom icons need an account</h1>
+        <p className="text-on-surface-variant">
+          Signed out, links show their first letter. Sign in to use site logos, tech stack logos or your own image.
+        </p>
+        <div className="flex gap-2">
+          <Link href="/login" prefetch={false} className="btn-primary">
+            Sign in
+          </Link>
+          <Link href="/links" prefetch={false} className="btn-secondary">
+            Back to links
+          </Link>
+        </div>
+      </main>
+    );
+  }
   const { q: rawQ, error } = await searchParams;
   const q = rawQ?.trim().slice(0, 60) ?? "";
 
@@ -130,7 +148,7 @@ export default async function LinkIconPage({
       {/* ------------------------------------------------ tech stacks */}
       <section aria-labelledby="tech-heading" className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 id="tech-heading" className="text-[22px] leading-7 font-semibold tracking-[-0.2px]">
+          <h2 id="tech-heading" className="text-[22px] leading-7 font-bold tracking-tight">
             Tech stack logos <span className="type-mono align-middle font-medium text-muted">{techs.length}</span>
           </h2>
           <form role="search" className="relative ml-auto w-full sm:w-64">

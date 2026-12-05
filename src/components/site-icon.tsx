@@ -10,11 +10,14 @@ import type { LinkIcon } from "@/lib/schemas";
 export function SiteIcon({
   link,
   size = "md",
+  remote = true,
 }: {
   link: { id: string; url: string; icon: LinkIcon };
   size?: "xs" | "sm" | "md" | "lg";
+  /** False when signed out: the icon routes need a session, so draw the letter tile. */
+  remote?: boolean;
 }) {
-  const src = linkIconSrc(link);
+  const src = remote ? linkIconSrc(link) : null;
   const tile = { xs: "size-5 rounded-md", sm: "size-8 rounded-lg", md: "size-10 rounded-lg", lg: "size-14 rounded-xl" }[size];
   const img = { xs: "size-3.5", sm: "size-4", md: "size-5", lg: "size-8" }[size];
 
@@ -24,7 +27,7 @@ export function SiteIcon({
         // eslint-disable-next-line @next/next/no-img-element -- tiny icon; next/image adds nothing here
         <img src={src} alt="" width={32} height={32} loading="lazy" decoding="async" className={`${img} object-contain`} />
       ) : (
-        <span className={`font-serif text-primary uppercase ${size === "xs" ? "text-[11px]" : "text-[17px]"}`}>{linkDomain(link.url).charAt(0) || "·"}</span>
+        <span className={`font-semibold text-primary uppercase ${size === "xs" ? "text-[11px]" : "text-[17px]"}`}>{linkDomain(link.url).charAt(0) || "·"}</span>
       )}
     </span>
   );

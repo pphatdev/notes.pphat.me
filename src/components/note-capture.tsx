@@ -1,4 +1,4 @@
-import { captureNote } from "@/app/(app)/actions";
+import type { AppActions } from "@/lib/app-actions";
 import { PinFilledIcon, PinIcon } from "./icons";
 
 /**
@@ -6,10 +6,18 @@ import { PinFilledIcon, PinIcon } from "./icons";
  * Chips and pin are real checkboxes styled with :has(), so no client JS is needed;
  * React resets the form after a successful save.
  */
-export function NoteCapture({ tags, autoFocus }: { tags: string[]; autoFocus?: boolean }) {
+export function NoteCapture({
+  tags,
+  autoFocus,
+  action,
+}: {
+  tags: string[];
+  autoFocus?: boolean;
+  action: AppActions["captureNote"];
+}) {
   return (
     <form
-      action={captureNote}
+      action={action}
       className="card transition-[border-color,box-shadow] duration-120 ease-out focus-within:border-primary focus-within:shadow-[0_0_0_3px_var(--focus-ring)]"
     >
       <div className="px-5 pt-4">
