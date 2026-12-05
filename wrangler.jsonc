@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "notes-pphat-me",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    // OpenNext caching uses this to call back into the worker.
+    { "binding": "WORKER_SELF_REFERENCE", "service": "notes-pphat-me" },
+    // Private hop to api.pphat.me (worker "blog-api"): no public round trip,
+    // and no same-zone Worker-to-Worker fetch restrictions. Used only in
+    // production builds; `next dev` calls API_URL directly.
+    { "binding": "API", "service": "blog-api" }
+  ],
+  "vars": {
+    "API_URL": "https://api.pphat.me",
+    "APP_TIMEZONE": "Asia/Phnom_Penh"
+  },
+  "observability": { "enabled": true }
+  // Attach the custom domain once deployed:
+  // "routes": [{ "pattern": "notes.pphat.me", "custom_domain": true }]
+}

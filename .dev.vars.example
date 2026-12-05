@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `next dev` / `pnpm preview`.
+# Local API: run `npm run dev` in ../api.pphat.me (wrangler dev on :8787).
+API_URL=http://localhost:8787
+APP_TIMEZONE=Asia/Phnom_Penh
