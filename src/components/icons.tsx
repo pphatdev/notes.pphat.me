@@ -148,3 +148,12 @@ export const FolderOpenIcon = (p: IconProps) => (
     <path d="M2 11.5 3.6 7.9A1.5 1.5 0 0 1 5 7h8.6a.9.9 0 0 1 .8 1.3l-1.7 3.9a1.5 1.5 0 0 1-1.4.8H3.5A1.5 1.5 0 0 1 2 11.5z" />
   </Svg>
 );
+
+export const PaletteIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M8 2a6 6 0 0 0 0 12c.8 0 1.3-.6 1.3-1.3 0-.4-.1-.7-.4-1a1.3 1.3 0 0 1 1-2.2h1.4A2.7 2.7 0 0 0 14 6.8C14 4.1 11.3 2 8 2z" />
+    <circle cx="5" cy="7" r=".6" fill="currentColor" />
+    <circle cx="7.5" cy="4.8" r=".6" fill="currentColor" />
+    <circle cx="10.5" cy="5.6" r=".6" fill="currentColor" />
+  </Svg>
+);

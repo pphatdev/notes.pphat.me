@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AddLinkForm } from "@/components/add-link-form";
-import { ChevronRightIcon, FolderIcon, FolderOpenIcon, PinIcon, SearchIcon } from "@/components/icons";
+import { CheckIcon, ChevronRightIcon, FolderIcon, FolderOpenIcon, PaletteIcon, PinIcon, SearchIcon } from "@/components/icons";
 import { LinkRow } from "@/components/link-row";
 import { LinkTreeControls } from "@/components/link-tree-controls";
 import { api } from "@/lib/api";
@@ -18,6 +18,10 @@ const PAGE_SIZE = 100;
 const MAX_PAGES = 10;
 const UNCATEGORISED = "Uncategorized";
 const TREE_ID = "link-tree";
+const SWATCHES: { key: FolderColor | null; label: string }[] = [
+  { key: null, label: "Default" },
+  ...FOLDER_COLORS.map((key) => ({ key, label: FOLDER_STYLES[key].label })),
+];
 
 interface Folder {
   name: string;
@@ -94,22 +98,23 @@ export default async function LinksPage({
             Clear filter
           </Link>
         ) : null}
-        {folders.length > 1 ? (
-          <div className="sm:ml-auto">
-            <LinkTreeControls treeId={TREE_ID} forceOpen={forceOpen} />
-          </div>
-        ) : null}
+        <div className="sm:ml-auto">
+          <LinkTreeControls treeId={TREE_ID} forceOpen={forceOpen} showButtons={folders.length > 1} />
+        </div>
       </div>
 
       {folders.length ? (
-        <div id={TREE_ID} aria-label="Links by category" className="card overflow-hidden">
+        <div id={TREE_ID} aria-label="Links by category" className="card">
           {folders.map((folder) => {
             const style = folderStyle(folder.color);
             const canColor = folder.name !== UNCATEGORISED;
             return (
               // The colour picker sits beside the folder, not inside it: a collapsed <details>
               // hides everything but its summary, and controls inside a summary toggle it.
-              <div key={folder.name} className="relative border-b border-border-subtle last:border-b-0">
+              <div
+                key={folder.name}
+                className="group/row relative border-b border-border-subtle last:border-b-0 [&:first-child>details>summary]:rounded-t-[11px] [&:last-child>details:not([open])>summary]:rounded-b-[11px]"
+              >
                 <details data-folder={folder.name} open={category ? category === folder.name : Boolean(q)} className="group/folder">
                   <summary
                     className={`flex cursor-pointer list-none items-center gap-2.5 px-4 py-3 select-none transition-colors duration-120 ease-out hover:bg-surface-low [&::-webkit-details-marker]:hidden ${canColor ? "pr-14" : ""}`}
@@ -134,43 +139,44 @@ export default async function LinksPage({
                 </details>
 
                 {canColor ? (
-                  <details className="absolute top-2 right-3 z-10">
+                  <details data-picker className="group/picker absolute top-2 right-3 open:z-30">
                     <summary
-                      className="btn-icon size-8 cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+                      className={`btn-icon size-8 cursor-pointer list-none transition-opacity duration-120 ease-out group-hover/row:opacity-100 group-open/picker:bg-surface-low group-open/picker:opacity-100 focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [&::-webkit-details-marker]:hidden ${style.icon}`}
                       aria-label={`Folder colour for ${folder.name}`}
                       title="Folder colour"
                     >
-                      <span aria-hidden="true" className={`size-3.5 rounded-full ring-2 ring-surface-lowest ${style.swatch}`} />
+                      <PaletteIcon />
                     </summary>
                     <form
                       action={setFolderColor.bind(null, folder.name)}
-                      className="card enter absolute right-0 mt-2 w-56 space-y-2 p-3 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.18)]"
+                      className="card enter absolute top-full right-0 mt-1 w-max p-2 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.35)]"
                     >
-                      <p className="type-label text-on-surface-variant">Folder colour</p>
-                      <div className="grid grid-cols-5 gap-2">
-                        <button
-                          type="submit"
-                          name="color"
-                          value=""
-                          aria-label="Default colour"
-                          aria-pressed={folder.color === null}
-                          title="Default"
-                          className="grid size-8 place-items-center rounded-full border border-border-strong aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-2 aria-pressed:ring-offset-surface-lowest"
-                        >
-                          <span aria-hidden="true" className="size-4 rounded-full bg-tertiary" />
-                        </button>
-                        {FOLDER_COLORS.map((key) => (
-                          <button
-                            key={key}
-                            type="submit"
-                            name="color"
-                            value={key}
-                            aria-label={FOLDER_STYLES[key].label}
-                            aria-pressed={folder.color === key}
-                            title={FOLDER_STYLES[key].label}
-                            className={`size-8 rounded-full ${FOLDER_STYLES[key].swatch} transition-transform duration-120 ease-out hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:ring-offset-2 aria-pressed:ring-offset-surface-lowest`}
-                          />
-                        ))}
+                      <p className="type-label px-1.5 pt-0.5 pb-1.5 text-muted">Folder colour</p>
+                      <div className="grid grid-cols-5 gap-0.5">
+                        {SWATCHES.map(({ key, label }) => {
+                          const selected = folder.color === key;
+                          return (
+                            <button
+                              key={key ?? "default"}
+                              type="submit"
+                              name="color"
+                              value={key ?? ""}
+                              aria-label={label}
+                              aria-pressed={selected}
+                              title={label}
+                              className="grid size-8 place-items-center rounded-lg transition-colors duration-120 ease-out hover:bg-surface-low"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`grid size-5 place-items-center rounded-full ${
+                                  key ? `${FOLDER_STYLES[key].swatch} text-white` : "border-2 border-tertiary text-tertiary"
+                                }`}
+                              >
+                                {selected ? <CheckIcon className="size-3" /> : null}
+                              </span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </form>
                   </details>
