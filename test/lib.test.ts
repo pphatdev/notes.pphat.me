@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { accessTokenMaxAge, safeNextPath } from "@/lib/auth-utils";
 import { addDays, dayLabel, isCalendarDate, longDay, relativeTime, shortDay, todayIn } from "@/lib/date";
+import { faviconSrc, iconHost, monogramSvg } from "@/lib/favicon";
 import { linkDisplayTitle, linkDomain, normalizeLinkInput, safeHref } from "@/lib/links";
 import { noteDisplayTitle, noteExcerpt, noteTags, withTags } from "@/lib/notes";
 
@@ -174,5 +175,33 @@ describe("note tags", () => {
     const note = { title: "", content: "Plan release\nCheck builds\n\n#dev #release" };
     expect(noteDisplayTitle(note)).toBe("Plan release");
     expect(noteExcerpt(note)).toBe("Check builds");
+  });
+});
+
+describe("site icons", () => {
+  it.each([
+    ["Hono.dev", "hono.dev"],
+    ["www.enpass.io", "www.enpass.io"],
+    ["top10.owasp.org.", "top10.owasp.org"],
+    ["xn--bcher-kva.example", "xn--bcher-kva.example"],
+  ])("accepts hostname %s", (input, host) => {
+    expect(iconHost(input)).toBe(host);
+  });
+
+  it.each(["", "localhost", "127.0.0.1", "[::1]", "a..b", "-bad.com", "bad-.com", "evil.com/x", "evil.com:8080", "u@evil.com", "a b.com", "../x.com"])(
+    "rejects %s",
+    (input) => {
+      expect(iconHost(input)).toBeNull();
+    },
+  );
+
+  it("builds a same-origin src from a link URL", () => {
+    expect(faviconSrc("https://www.skills.sh/briiirussell/x?y=1")).toBe("/favicons/www.skills.sh");
+    expect(faviconSrc("http://192.168.1.1/admin")).toBeNull();
+    expect(faviconSrc("not a url")).toBeNull();
+  });
+
+  it("letter tile shows the first letter without www", () => {
+    expect(monogramSvg("www.enpass.io")).toContain(">E</text>");
   });
 });

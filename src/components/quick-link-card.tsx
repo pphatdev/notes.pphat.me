@@ -1,19 +1,15 @@
 import { linkDisplayTitle, linkDomain, safeHref } from "@/lib/links";
 import type { Link } from "@/lib/schemas";
 import { ArrowUpRightIcon } from "./icons";
+import { SiteIcon } from "./site-icon";
 
-/** Compact card for the quick links strip: monogram tile, title, domain, ↗. Opens in a new tab. */
+/** Compact card for the quick links strip: site icon, title, domain, ↗. Opens in a new tab. */
 export function QuickLinkCard({ link }: { link: Link }) {
   const href = safeHref(link.url);
   const domain = linkDomain(link.url);
   const body = (
     <>
-      <span
-        aria-hidden="true"
-        className="grid size-10 shrink-0 place-items-center rounded-lg border border-border-subtle bg-surface-low font-serif text-[19px] text-primary uppercase"
-      >
-        {domain.charAt(0) || "·"}
-      </span>
+      <SiteIcon url={link.url} />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{linkDisplayTitle(link)}</span>
         <span className="type-mono block truncate text-muted">{domain}</span>

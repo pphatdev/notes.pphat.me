@@ -4,9 +4,10 @@ import { linkDisplayTitle, linkDomain, safeHref } from "@/lib/links";
 import type { Link } from "@/lib/schemas";
 import { CopyButton } from "./copy-button";
 import { PencilIcon, PinIcon, TrashIcon } from "./icons";
+import { SiteIcon } from "./site-icon";
 
 /**
- * One saved link: monogram, title (opens in a new tab), domain, category tag.
+ * One saved link: site icon, title (opens in a new tab), domain, category tag.
  * `compact` is the read-only variant for side columns (copy only).
  */
 export function LinkRow({ link, timeZone, compact = false }: { link: Link; timeZone: string; compact?: boolean }) {
@@ -16,12 +17,7 @@ export function LinkRow({ link, timeZone, compact = false }: { link: Link; timeZ
 
   return (
     <li className="group enter flex items-center gap-3 px-4 py-2.5 transition-colors duration-120 ease-out hover:bg-surface-low">
-      <span
-        aria-hidden="true"
-        className="grid size-8 shrink-0 place-items-center rounded-lg bg-tertiary/10 font-serif text-[17px] text-tertiary uppercase"
-      >
-        {domain.charAt(0) || "·"}
-      </span>
+      <SiteIcon url={link.url} size="sm" />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">

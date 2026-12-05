@@ -7,7 +7,11 @@ const isDev = process.env.NODE_ENV !== "production";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders({ dev: isDev }) }];
+    return [
+      { source: "/:path*", headers: securityHeaders({ dev: isDev }) },
+      // Site icons are per-user (auth-gated) but stable: let the browser keep them for a week.
+      { source: "/favicons/:host", headers: [{ key: "Cache-Control", value: "private, max-age=604800" }] },
+    ];
   },
 };
 
