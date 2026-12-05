@@ -5,7 +5,19 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { ApiError, api, apiNoContent } from "@/lib/api";
 import { isCalendarDate } from "@/lib/date";
-import { NOTE_CONTENT_MAX, NOTE_TITLE_MAX, TASK_TITLE_MAX, noteSchema, taskSchema } from "@/lib/schemas";
+import { normalizeLinkInput } from "@/lib/links";
+import { withTags } from "@/lib/notes";
+import {
+  LINK_CATEGORY_MAX,
+  LINK_TITLE_MAX,
+  LINK_URL_MAX,
+  NOTE_CONTENT_MAX,
+  NOTE_TITLE_MAX,
+  TASK_TITLE_MAX,
+  linkSchema,
+  noteSchema,
+  taskSchema,
+} from "@/lib/schemas";
 import { runWithSession, signOut } from "@/lib/session";
 
 const id = z.uuid();
@@ -23,22 +35,26 @@ export async function createTask(formData: FormData): Promise<void> {
   if (!parsed.success) return; // empty quick-add: nothing to do
   await runWithSession(() => api("/tasks", taskSchema, { method: "POST", body: parsed.data }));
   revalidatePath("/");
+  revalidatePath("/today");
 }
 
 export async function setTaskDone(taskId: string, done: boolean): Promise<void> {
   await runWithSession(() => api(`/tasks/${id.parse(taskId)}`, taskSchema, { method: "PATCH", body: { done } }));
   revalidatePath("/");
+  revalidatePath("/today");
 }
 
 export async function moveTask(taskId: string, to: string | null): Promise<void> {
   const body = { dueDate: dueDate.parse(to) };
   await runWithSession(() => api(`/tasks/${id.parse(taskId)}`, taskSchema, { method: "PATCH", body }));
   revalidatePath("/");
+  revalidatePath("/today");
 }
 
 export async function deleteTask(taskId: string): Promise<void> {
   await runWithSession(() => apiNoContent(`/tasks/${id.parse(taskId)}`, { method: "DELETE" }));
   revalidatePath("/");
+  revalidatePath("/today");
 }
 
 // ---------------------------------------------------------------- notes
@@ -48,11 +64,26 @@ const noteInput = z.object({
   content: z.string().max(NOTE_CONTENT_MAX),
 });
 
-/** Quick capture from the Today page: content only, title derived on display. */
+const captureInput = z.object({
+  title: z.string().trim().max(NOTE_TITLE_MAX),
+  content: z.string().max(NOTE_CONTENT_MAX),
+  tags: z.array(z.string().max(31)).max(12),
+  pinned: z.boolean(),
+});
+
+/** Quick capture from the home page: optional title, body, chosen #tags and pin. */
 export async function captureNote(formData: FormData): Promise<void> {
-  const content = z.string().max(NOTE_CONTENT_MAX).safeParse(formData.get("content"));
-  if (!content.success || !content.data.trim()) return;
-  await runWithSession(() => api("/notes", noteSchema, { method: "POST", body: { content: content.data } }));
+  const parsed = captureInput.safeParse({
+    title: formData.get("title") ?? "",
+    content: formData.get("content") ?? "",
+    tags: formData.getAll("tags").map(String),
+    pinned: formData.get("pinned") === "on",
+  });
+  if (!parsed.success) return;
+  const { title, tags, pinned } = parsed.data;
+  const content = withTags(parsed.data.content, tags);
+  if (!title && !content.trim()) return; // nothing to save
+  await runWithSession(() => api("/notes", noteSchema, { method: "POST", body: { title, content, pinned } }));
   revalidatePath("/");
   revalidatePath("/notes");
 }
@@ -97,6 +128,56 @@ export async function deleteNote(noteId: string): Promise<void> {
   revalidatePath("/notes");
   revalidatePath("/");
   redirect("/notes");
+}
+
+// ---------------------------------------------------------------- links
+
+const linkMeta = z.object({
+  title: z.string().trim().max(LINK_TITLE_MAX),
+  category: z.string().trim().max(LINK_CATEGORY_MAX),
+});
+
+export interface AddLinkState {
+  error: string | null;
+  /** Bumped on success so the form can reset itself. */
+  savedAt: number;
+}
+
+export async function addLink(_prev: AddLinkState, formData: FormData): Promise<AddLinkState> {
+  const url = normalizeLinkInput(String(formData.get("url") ?? "").slice(0, LINK_URL_MAX));
+  if (!url) return { error: "Enter a web address, like hono.dev/docs.", savedAt: 0 };
+  const meta = linkMeta.safeParse({ title: formData.get("title") ?? "", category: formData.get("category") ?? "" });
+  if (!meta.success) {
+    return { error: `Title up to ${LINK_TITLE_MAX} characters, category up to ${LINK_CATEGORY_MAX}.`, savedAt: 0 };
+  }
+  try {
+    await runWithSession(() => api("/links", linkSchema, { method: "POST", body: { url, ...meta.data } }));
+  } catch (err) {
+    if (err instanceof ApiError) return { error: err.status === 409 ? "You already saved this link." : err.message, savedAt: 0 };
+    throw err;
+  }
+  revalidatePath("/links");
+  revalidatePath("/");
+  return { error: null, savedAt: Date.now() };
+}
+
+export async function updateLink(linkId: string, formData: FormData): Promise<void> {
+  const meta = linkMeta.parse({ title: formData.get("title") ?? "", category: formData.get("category") ?? "" });
+  await runWithSession(() => api(`/links/${id.parse(linkId)}`, linkSchema, { method: "PATCH", body: meta }));
+  revalidatePath("/links");
+  revalidatePath("/");
+}
+
+export async function setLinkPinned(linkId: string, pinned: boolean): Promise<void> {
+  await runWithSession(() => api(`/links/${id.parse(linkId)}`, linkSchema, { method: "PATCH", body: { pinned } }));
+  revalidatePath("/links");
+  revalidatePath("/");
+}
+
+export async function deleteLink(linkId: string): Promise<void> {
+  await runWithSession(() => apiNoContent(`/links/${id.parse(linkId)}`, { method: "DELETE" }));
+  revalidatePath("/links");
+  revalidatePath("/");
 }
 
 // ---------------------------------------------------------------- session

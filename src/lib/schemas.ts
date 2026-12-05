@@ -45,3 +45,32 @@ export const tokenPairSchema = z.object({
 export const NOTE_TITLE_MAX = 200;
 export const NOTE_CONTENT_MAX = 50_000;
 export const TASK_TITLE_MAX = 500;
+
+export const linkSchema = z.object({
+  id: z.string(),
+  url: z.string(),
+  title: z.string(),
+  category: z.string(),
+  pinned: z.boolean(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type Link = z.infer<typeof linkSchema>;
+
+export const linkListSchema = z.object({
+  data: z.array(linkSchema),
+  pagination: z.object({
+    page: z.number(),
+    limit: z.number(),
+    total: z.number(),
+    totalPages: z.number(),
+  }),
+});
+
+export const linkCategoriesSchema = z.object({
+  data: z.array(z.object({ name: z.string(), count: z.number() })),
+});
+
+export const LINK_URL_MAX = 2048;
+export const LINK_TITLE_MAX = 200;
+export const LINK_CATEGORY_MAX = 40;

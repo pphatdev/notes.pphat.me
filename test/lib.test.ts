@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { accessTokenMaxAge, safeNextPath } from "@/lib/auth-utils";
-import { addDays, dayLabel, isCalendarDate, todayIn } from "@/lib/date";
-import { noteDisplayTitle } from "@/lib/notes";
+import { addDays, dayLabel, isCalendarDate, longDay, relativeTime, shortDay, todayIn } from "@/lib/date";
+import { faviconSrc, iconHost, monogramSvg } from "@/lib/favicon";
+import { linkDisplayTitle, linkDomain, normalizeLinkInput, safeHref } from "@/lib/links";
+import { noteDisplayTitle, noteExcerpt, noteTags, withTags } from "@/lib/notes";
 
 describe("safeNextPath", () => {
   it.each(["/", "/notes", "/notes/abc?x=1", "/?date=2026-12-05"])("keeps same-site path %s", (p) => {
@@ -75,5 +77,131 @@ describe("noteDisplayTitle", () => {
 
   it("says Untitled when empty", () => {
     expect(noteDisplayTitle({ title: "", content: "  \n " })).toBe("Untitled");
+  });
+});
+
+describe("relativeTime", () => {
+  const now = new Date("2026-12-05T10:00:00Z"); // 17:00 in Phnom Penh
+  const tz = "Asia/Phnom_Penh";
+
+  it.each([
+    ["2026-12-05T09:59:30Z", "just now"],
+    ["2026-12-05T09:15:00Z", "45m ago"],
+    ["2026-12-05T01:00:00Z", "9h ago"],
+    ["2026-12-04T12:00:00Z", "Yesterday"],
+    ["2026-11-20T12:00:00Z", "Nov 20"],
+    ["2025-11-20T12:00:00Z", "Nov 20, 2025"],
+  ])("%s → %s", (iso, expected) => {
+    expect(relativeTime(iso, tz, now)).toBe(expected);
+  });
+
+  it("uses the app timezone's calendar day, not UTC's", () => {
+    // 16:30 UTC on Dec 4 is 23:30 Dec 4 in Phnom Penh; now is 06:00 Dec 6 there.
+    expect(relativeTime("2026-12-04T16:30:00Z", tz, new Date("2026-12-05T23:00:00Z"))).toBe("Dec 4");
+  });
+});
+
+describe("day formats", () => {
+  it("shortDay adds the year only when it differs", () => {
+    expect(shortDay("2026-12-04", "2026-12-05")).toBe("Dec 4");
+    expect(shortDay("2025-12-04", "2026-12-05")).toBe("Dec 4, 2025");
+  });
+
+  it("longDay spells out the day", () => {
+    expect(longDay("2026-12-05")).toBe("Saturday, December 5");
+  });
+});
+
+describe("noteExcerpt", () => {
+  it("drops the line used as the title and strips markdown", () => {
+    expect(noteExcerpt({ title: "", content: "## Groceries\n- rice\n- **eggs**" })).toBe("rice eggs");
+  });
+
+  it("keeps all content when the note has a title", () => {
+    expect(noteExcerpt({ title: "Plan", content: "# Goals\n- [ ] ship" })).toBe("Goals ship");
+  });
+
+  it("caps the length", () => {
+    expect(noteExcerpt({ title: "x", content: "a".repeat(500) }, 10)).toHaveLength(10);
+  });
+});
+
+describe("links", () => {
+  it.each([
+    ["https://hono.dev/docs", "https://hono.dev/docs"],
+    ["http://localhost:3000/x", "http://localhost:3000/x"],
+    ["javascript:alert(1)", null],
+    ["data:text/html,hi", null],
+    ["not a url", null],
+  ])("safeHref(%s) → %s", (input, expected) => {
+    expect(safeHref(input)).toBe(expected);
+  });
+
+  it.each([
+    ["hono.dev/docs", "https://hono.dev/docs"],
+    ["  https://example.com  ", "https://example.com/"],
+    ["localhost:3001", null], // parsed as scheme "localhost:" → not http(s)
+    ["javascript:alert(1)", null],
+    ["just words", null],
+    ["", null],
+  ])("normalizeLinkInput(%j) → %s", (input, expected) => {
+    expect(normalizeLinkInput(input)).toBe(expected);
+  });
+
+  it("shows the domain without www", () => {
+    expect(linkDomain("https://www.example.com/a")).toBe("example.com");
+  });
+
+  it("falls back to domain + path when there is no title", () => {
+    expect(linkDisplayTitle({ title: "", url: "https://www.example.com/docs/" })).toBe("example.com/docs");
+    expect(linkDisplayTitle({ title: "", url: "https://example.com/" })).toBe("example.com");
+    expect(linkDisplayTitle({ title: " Docs ", url: "https://example.com/" })).toBe("Docs");
+  });
+});
+
+describe("note tags", () => {
+  it("finds #tags but not markdown headings", () => {
+    expect(noteTags("# Heading\nShip it #Dev and #design.\n#dev again")).toEqual(["dev", "design"]);
+  });
+
+  it("appends chosen tags once, on their own line", () => {
+    expect(withTags("Body", ["dev", "Idea"])).toBe("Body\n\n#dev #idea");
+    expect(withTags("Body #dev", ["dev"])).toBe("Body #dev");
+    expect(withTags("", ["meeting"])).toBe("#meeting");
+    expect(withTags("Body", ["bad tag!"])).toBe("Body");
+  });
+
+  it("keeps tags out of excerpts and derived titles", () => {
+    const note = { title: "", content: "Plan release\nCheck builds\n\n#dev #release" };
+    expect(noteDisplayTitle(note)).toBe("Plan release");
+    expect(noteExcerpt(note)).toBe("Check builds");
+  });
+});
+
+describe("site icons", () => {
+  it.each([
+    ["Hono.dev", "hono.dev"],
+    ["www.enpass.io", "www.enpass.io"],
+    ["top10.owasp.org.", "top10.owasp.org"],
+    ["xn--bcher-kva.example", "xn--bcher-kva.example"],
+  ])("accepts hostname %s", (input, host) => {
+    expect(iconHost(input)).toBe(host);
+  });
+
+  it.each(["", "localhost", "127.0.0.1", "[::1]", "a..b", "-bad.com", "bad-.com", "evil.com/x", "evil.com:8080", "u@evil.com", "a b.com", "../x.com"])(
+    "rejects %s",
+    (input) => {
+      expect(iconHost(input)).toBeNull();
+    },
+  );
+
+  it("builds a same-origin src from a link URL", () => {
+    expect(faviconSrc("https://www.skills.sh/briiirussell/x?y=1")).toBe("/favicons/www.skills.sh");
+    expect(faviconSrc("http://192.168.1.1/admin")).toBeNull();
+    expect(faviconSrc("not a url")).toBeNull();
+  });
+
+  it("letter tile shows the first letter without www", () => {
+    expect(monogramSvg("www.enpass.io")).toContain(">E</text>");
   });
 });

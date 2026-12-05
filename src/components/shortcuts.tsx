@@ -7,7 +7,8 @@ import { useEffect } from "react";
 const FOCUS_KEYS: Record<string, { id: string; fallback: string }> = {
   t: { id: "quick-task", fallback: "/?focus=task" },
   n: { id: "quick-note", fallback: "/?focus=note" },
-  "/": { id: "search", fallback: "/notes?focus=search" },
+  l: { id: "quick-link", fallback: "/links?focus=link" },
+  "/": { id: "search", fallback: "/?focus=search" },
 };
 
 const CLICK_KEYS: Record<string, string> = { "[": "prev-day", "]": "next-day" };
@@ -17,9 +18,17 @@ function isTyping(target: EventTarget | null): boolean {
   return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
 }
 
+function focusById(id: string): boolean {
+  const el = document.getElementById(id);
+  if (!(el instanceof HTMLElement)) return false;
+  el.focus();
+  if (el instanceof HTMLInputElement) el.select();
+  return true;
+}
+
 /**
- * Global keyboard shortcuts for quick access. Single keys are ignored while
- * typing; ⌘/Ctrl combos work everywhere.
+ * Global keyboard shortcuts. Single keys are ignored while typing;
+ * ⌘/Ctrl combos work everywhere.
  */
 export function Shortcuts() {
   const router = useRouter();
@@ -27,9 +36,17 @@ export function Shortcuts() {
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       const mod = e.metaKey || e.ctrlKey;
+      const key = e.key.toLowerCase();
+
+      // ⌘/Ctrl+K: search.
+      if (mod && key === "k") {
+        e.preventDefault();
+        if (!focusById("search")) router.push("/?focus=search");
+        return;
+      }
 
       // ⌘/Ctrl+S: save the open note.
-      if (mod && e.key.toLowerCase() === "s") {
+      if (mod && key === "s") {
         const form = document.getElementById("note-form");
         if (form instanceof HTMLFormElement) {
           e.preventDefault();
@@ -50,12 +67,10 @@ export function Shortcuts() {
 
       if (mod || e.altKey || isTyping(e.target)) return;
 
-      const focus = FOCUS_KEYS[e.key];
+      const focus = FOCUS_KEYS[key];
       if (focus) {
         e.preventDefault();
-        const el = document.getElementById(focus.id);
-        if (el instanceof HTMLElement) el.focus();
-        else router.push(focus.fallback);
+        if (!focusById(focus.id)) router.push(focus.fallback);
         return;
       }
 

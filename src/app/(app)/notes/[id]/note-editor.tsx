@@ -4,26 +4,27 @@ import { useActionState } from "react";
 import type { SaveNoteState } from "../../actions";
 import type { Note } from "@/lib/schemas";
 
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
-
 type SaveAction = (prev: SaveNoteState, formData: FormData) => Promise<SaveNoteState>;
 
+const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
+
 /** `save` is bound to the note id on the server (see page.tsx). */
-export function NoteEditor({ note, save }: { note: Note; save: SaveAction }) {
-  const [state, action, pending] = useActionState<SaveNoteState, FormData>(save, {
-    savedAt: null,
-    error: null,
-  });
+export function NoteEditor({ note, save, lastEdited }: { note: Note; save: SaveAction; lastEdited: string }) {
+  const [state, action, pending] = useActionState<SaveNoteState, FormData>(save, { savedAt: null, error: null });
 
   return (
-    <form id="note-form" action={action} className="space-y-3">
+    <form
+      id="note-form"
+      action={action}
+      className="card enter transition-[border-color,box-shadow] duration-120 ease-out focus-within:border-border-strong"
+    >
       <input
         name="title"
         defaultValue={note.title}
-        placeholder="Title"
+        placeholder="Untitled"
         maxLength={200}
         aria-label="Title"
-        className="w-full bg-transparent text-2xl font-semibold tracking-tight outline-none placeholder:text-muted"
+        className="field-bare type-headline px-5 pt-5 pb-2 sm:px-8 sm:pt-7 sm:text-[32px] sm:leading-10"
       />
       <textarea
         name="content"
@@ -33,23 +34,24 @@ export function NoteEditor({ note, save }: { note: Note; save: SaveAction }) {
         rows={18}
         maxLength={50_000}
         autoFocus={!note.content}
-        className="field min-h-[50dvh] resize-y font-mono text-sm leading-relaxed"
+        className="field-bare block min-h-[55dvh] resize-y px-5 pb-6 text-[15px] leading-7 sm:px-8"
       />
-      <div className="flex items-center gap-3">
-        <button type="submit" disabled={pending} className="btn-primary text-sm">
-          {pending ? "Saving…" : "Save"}
-        </button>
-        <span className="text-xs text-muted" aria-live="polite">
+      <div className="flex items-center gap-3 border-t border-border-subtle bg-surface-low px-4 py-2.5 sm:px-6">
+        <span className="type-mono min-w-0 flex-1 truncate text-muted" aria-live="polite">
           {state.error ? (
-            <span className="text-danger">{state.error}</span>
+            <span className="text-error">{state.error}</span>
           ) : state.savedAt ? (
             `Saved at ${timeFormat.format(new Date(state.savedAt))}`
           ) : (
-            <>
-              <kbd>⌘/Ctrl</kbd>+<kbd>S</kbd> to save
-            </>
+            `Edited ${lastEdited}`
           )}
         </span>
+        <span className="type-label hidden items-center gap-1.5 text-muted sm:inline-flex">
+          <kbd>⌘S</kbd>
+        </span>
+        <button type="submit" disabled={pending} className="btn-primary">
+          {pending ? "Saving…" : "Save note"}
+        </button>
       </div>
     </form>
   );

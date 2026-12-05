@@ -1,40 +1,47 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Shortcuts } from "@/components/shortcuts";
+import { SiteHeader } from "@/components/site-header";
+import { appTimeZone } from "@/lib/config";
 import { hasSession } from "@/lib/session";
-import { signOutAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
+const SHORTCUTS: Array<[keys: string[], label: string]> = [
+  [["⌘K"], "Search"],
+  [["N"], "Quick note"],
+  [["T"], "New task"],
+  [["L"], "Add link"],
+  [["⌘↵"], "Save"],
+  [["⌘S"], "Save note"],
+];
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   if (!(await hasSession())) redirect("/login");
+  const timeZone = await appTimeZone();
+  const dateLabel = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", month: "short", day: "numeric" }).format(
+    new Date(),
+  );
 
   return (
-    <div className="mx-auto max-w-2xl px-4 pb-24 sm:px-6">
+    <div className="flex min-h-dvh flex-col">
       <Shortcuts />
-      <header className="flex items-center justify-between py-5">
-        <nav className="flex items-center gap-1 text-sm">
-          <Link href="/" prefetch={false} className="btn-ghost font-medium">
-            Today
-          </Link>
-          <Link href="/notes" prefetch={false} className="btn-ghost font-medium">
-            Notes
-          </Link>
-        </nav>
-        <form action={signOutAction}>
-          <button type="submit" className="btn-ghost">
-            Sign out
-          </button>
-        </form>
-      </header>
-      {children}
-      <footer className="mt-16 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-        <span><kbd>t</kbd> task</span>
-        <span><kbd>n</kbd> note</span>
-        <span><kbd>/</kbd> search notes</span>
-        <span><kbd>[</kbd> <kbd>]</kbd> prev / next day</span>
-        <span><kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> submit</span>
-        <span><kbd>⌘/Ctrl</kbd>+<kbd>S</kbd> save note</span>
+      <div className="border-b border-border-subtle bg-surface-low/60">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8">
+          <SiteHeader dateLabel={dateLabel} />
+        </div>
+      </div>
+
+      <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-8 sm:py-12">{children}</div>
+
+      <footer className="mx-auto hidden w-full max-w-6xl flex-wrap gap-x-5 gap-y-2 border-t border-border-subtle px-4 py-5 type-label text-muted sm:flex sm:px-8 [@media(hover:none)]:hidden">
+        {SHORTCUTS.map(([keys, label]) => (
+          <span key={label} className="inline-flex items-center gap-1.5">
+            {keys.map((k) => (
+              <kbd key={k}>{k}</kbd>
+            ))}
+            {label}
+          </span>
+        ))}
       </footer>
     </div>
   );
