@@ -218,3 +218,10 @@ export const SignInIcon = (p: IconProps) => (
     <path d="M9.5 2.5h3v11h-3M3 8h6.5M7 5l3 3-3 3" />
   </Svg>
 );
+
+export const GlobeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="8" cy="8" r="6.25" />
+    <path d="M1.75 8h12.5M8 1.75c1.7 1.7 2.5 3.8 2.5 6.25S9.7 12.55 8 14.25M8 1.75C6.3 3.45 5.5 5.55 5.5 8s.8 4.55 2.5 6.25" />
+  </Svg>
+);

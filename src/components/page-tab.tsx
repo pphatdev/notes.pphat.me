@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createNote, signOutAction } from "@/app/(app)/actions";
 import { GuestNewNoteButton } from "./guest/guest-chrome";
-import { LinkIcon, NotePenIcon, SignInIcon, SignOutIcon } from "./icons";
+import { GlobeIcon, LinkIcon, NotePenIcon, SignInIcon, SignOutIcon } from "./icons";
 
 const ITEM =
   "group flex items-center rounded px-2.5 py-2 text-[13px] font-medium text-on-surface-variant transition-colors duration-120 ease-out hover:bg-primary/10 hover:text-primary focus-visible:outline-offset-0";
@@ -22,7 +22,7 @@ function Label({ children }: { children: string }) {
 
 /**
  * The app's menu: a small dock fixed to the top-right corner. New bookmark, New note, then
- * sign in or out.
+ * sign in, or (signed in) your domain and sign out.
  */
 export function PageTab({ guest }: { guest: boolean }) {
   return (
@@ -66,12 +66,18 @@ export function PageTab({ guest }: { guest: boolean }) {
           <Label>Sign in</Label>
         </Link>
       ) : (
-        <form action={signOutAction}>
-          <button type="submit" className={ITEM} aria-label="Sign out">
-            <SignOutIcon className="shrink-0" />
-            <Label>Sign out</Label>
-          </button>
-        </form>
+        <>
+          <Link href="/domain" prefetch={false} className={ITEM} aria-label="Your domain">
+            <GlobeIcon className="shrink-0" />
+            <Label>Your domain</Label>
+          </Link>
+          <form action={signOutAction}>
+            <button type="submit" className={ITEM} aria-label="Sign out">
+              <SignOutIcon className="shrink-0" />
+              <Label>Sign out</Label>
+            </button>
+          </form>
+        </>
       )}
     </nav>
   );
