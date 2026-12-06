@@ -40,12 +40,12 @@ export default function AuthCallbackPage() {
       body: JSON.stringify({ accessToken, refreshToken }),
     })
       .then(async (res) => {
-        const data = (await res.json().catch(() => ({}))) as { next?: unknown };
-        if (!res.ok || typeof data.next !== "string") throw new Error();
+        const data = (await res.json().catch(() => ({}))) as { next?: unknown; error?: unknown };
+        if (!res.ok || typeof data.next !== "string") throw new Error(res.status === 403 && typeof data.error === "string" ? data.error : FAILED);
         // Full navigation so the server renders the signed-in layout (and the import offer).
         window.location.replace(data.next);
       })
-      .catch(() => setRequestError(FAILED));
+      .catch((err: unknown) => setRequestError(err instanceof Error && err.message ? err.message : FAILED));
   }, [hash, accessToken, refreshToken]);
 
   return (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { GradientTitle } from "@/components/gradient-title";
@@ -7,6 +8,7 @@ import { GitHubIcon } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { safeNextPath } from "@/lib/auth-utils";
 import { isCustomHost } from "@/lib/domain";
+import { handoffSecret } from "@/lib/handoff";
 import { hasSession } from "@/lib/session";
 import { LoginForm } from "./login-form";
 import { PRIVATE_ROBOTS } from "@/lib/seo";
@@ -17,8 +19,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const params = await searchParams;
   const next = safeNextPath(params.next);
   if (await hasSession()) redirect(next);
-  // On a user's own domain: email only (see lib/domain.ts).
+  // On a user's own domain, GitHub sign-in goes through notes.pphat.me (lib/handoff.ts);
+  // without the handoff secret it's email only.
   const customHost = isCustomHost((await headers()).get("host"));
+  const { env } = await getCloudflareContext({ async: true });
+  const githubHere = !customHost || Boolean(handoffSecret((env as { HANDOFF_SECRET?: unknown }).HANDOFF_SECRET));
 
   return (
     <main className="relative isolate flex min-h-dvh items-center justify-center px-4 py-12">
@@ -34,7 +39,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             </h1>
             <p className="mt-1.5 text-[13px] leading-5 text-on-surface-variant">Welcome back! Please sign in to continue</p>
           </div>
-          {customHost ? (
+          {!githubHere ? (
             <p
               role={params.error === "github" ? "alert" : undefined}
               className="mb-6 rounded border border-border-subtle bg-surface-low px-3 py-2 text-[13px] leading-5 text-on-surface-variant"
@@ -54,6 +59,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                 <GitHubIcon />
                 Continue with GitHub
               </a>
+              {customHost ? (
+                <p className="mt-2 text-center text-[12px] leading-4 text-muted" role={params.error === "github" ? "alert" : undefined}>
+                  {params.error === "github"
+                    ? "GitHub sign-in didn't finish. Please try again."
+                    : "You'll sign in with GitHub on notes.pphat.me and come straight back."}
+                </p>
+              ) : null}
 
               <div className="my-6 flex items-center gap-4 text-[13px] text-muted" aria-hidden="true">
                 <span className="h-px flex-1 bg-border-subtle" />
