@@ -100,7 +100,9 @@ export default async function DomainPage({
             <label htmlFor="hostname" className="font-medium">
               Domain
             </label>
-            <p className="type-body-sm text-muted">A subdomain works best (apex domains need CNAME flattening at your DNS provider).</p>
+            <p className="type-body-sm text-muted">
+              Your own domain (example.com) or a subdomain (notes.example.com). For example.com, your DNS provider needs to allow a CNAME on the root (Cloudflare does).
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <input
