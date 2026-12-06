@@ -1,11 +1,17 @@
 /**
  * Custom domains. Everyone uses notes.pphat.me; a signed-in user can add a domain of their
  * own (e.g. notes.example.com) that CNAMEs to us through Cloudflare for SaaS. On a custom
- * domain only its owner can sign in, and only with email (GitHub returns to a fixed list
- * of addresses).
+ * domain only its owner can sign in; anyone else is pointed back to notes.pphat.me.
  */
 
 export const DEFAULT_HOST = "notes.pphat.me";
+
+/** Sign-in on notes.pphat.me, for someone turned away from a domain they don't own. */
+export function defaultSignInUrl(next = "/"): string {
+  const url = new URL("/login", `https://${DEFAULT_HOST}`);
+  if (next !== "/") url.searchParams.set("next", next);
+  return url.toString();
+}
 
 /** `Host` header value without the port, lowercased. */
 export function hostName(host: string | null | undefined): string {

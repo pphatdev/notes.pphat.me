@@ -41,8 +41,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const secret = handoffSecret((env as { HANDOFF_SECRET?: unknown }).HANDOFF_SECRET);
     const tokens = secret ? await confirmTokensForHost(body, handoff.host) : null;
     if (!secret || !tokens) {
+      // `notOwner` lets the callback page offer this account notes.pphat.me instead.
       const res = NextResponse.json(
-        { error: `This GitHub account doesn't own ${handoff.host}. Sign in with the account that added it.` },
+        {
+          error: `${handoff.host} is private to the account that added it, and this GitHub account isn't that one. Your own notes are on notes.pphat.me.`,
+          notOwner: { host: handoff.host, next },
+        },
         { status: 403, headers: { "Cache-Control": "no-store" } },
       );
       res.cookies.delete({ name: OAUTH_PENDING_COOKIE, path: "/auth" });

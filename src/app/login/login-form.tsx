@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { EyeIcon, EyeOffIcon } from "@/components/icons";
+import { defaultSignInUrl } from "@/lib/domain";
 import { loginAction, type LoginState } from "./actions";
 
 /** Compact auth-card input: rounded rectangle, hairline border, faint inner lift. */
@@ -60,6 +61,14 @@ export function LoginForm({ next }: { next: string }) {
       {state.error ? (
         <p role="alert" className="text-[13px] leading-5 text-error">
           {state.error}
+          {state.notOwner ? (
+            <>
+              {" "}
+              <a href={defaultSignInUrl(next)} className="font-medium text-primary underline-offset-2 hover:underline">
+                Sign in on notes.pphat.me
+              </a>
+            </>
+          ) : null}
         </p>
       ) : null}
       <button

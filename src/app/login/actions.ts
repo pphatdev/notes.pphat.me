@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { safeNextPath } from "@/lib/auth-utils";
-import { signIn } from "@/lib/session";
+import { NOT_DOMAIN_OWNER_ERROR, signIn } from "@/lib/session";
 
 const loginInput = z.object({
   email: z.email().max(254),
@@ -14,6 +14,8 @@ const loginInput = z.object({
 export interface LoginState {
   error: string | null;
   email: string;
+  /** Signed in fine, but on someone else's domain: offer notes.pphat.me instead. */
+  notOwner?: boolean;
 }
 
 export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
@@ -26,6 +28,6 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   if (!parsed.success) return { error: "Enter your email and password.", email };
 
   const error = await signIn(parsed.data.email, parsed.data.password);
-  if (error) return { error, email };
+  if (error) return { error, email, notOwner: error === NOT_DOMAIN_OWNER_ERROR };
   redirect(safeNextPath(parsed.data.next));
 }
