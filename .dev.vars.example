@@ -2,3 +2,6 @@
 # Local API: run `npm run dev` in ../api.pphat.me (wrangler dev on :8787).
 API_URL=http://localhost:8787
 APP_TIMEZONE=Asia/Phnom_Penh
+# Optional: GitHub sign-in on a user's own domain hands the session back from notes.pphat.me,
+# sealed with this secret (32+ characters). Production: `wrangler secret put HANDOFF_SECRET`.
+# HANDOFF_SECRET=

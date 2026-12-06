@@ -149,6 +149,7 @@ The app works signed out straight away. To sign in, use an account in the API's 
 | `APP_TIMEZONE` | `.dev.vars`, `wrangler.jsonc` | Time zone that decides what "today" is |
 | `API` | `wrangler.jsonc` service binding | Private hop to the API worker (`blog-api`) |
 | `WORKER_SELF_REFERENCE` | `wrangler.jsonc` service binding | Used by OpenNext's cache |
+| `HANDOFF_SECRET` | secret, `.dev.vars` | Seals the GitHub sign-in handed back to a user's own domain (32+ characters) |
 
 ### Scripts
 
@@ -174,8 +175,11 @@ Everyone uses notes.pphat.me. A signed-in user can add one domain of their own o
 SaaS custom hostname, which verifies it and issues the certificate, and adds a Workers route for that hostname
 to this worker.
 
-- On a custom domain only its owner can sign in, and only with email: GitHub sign-in returns to a fixed list
-  of addresses. Anyone else is signed straight back out.
+- On a custom domain only its owner can sign in. Anyone else is signed straight back out.
+- GitHub sign-in there runs on notes.pphat.me (the API only returns GitHub sign-ins to a fixed list of
+  addresses), which checks the account owns the domain and hands the session back sealed with the
+  `HANDOFF_SECRET` worker secret: bound to that domain and browser, valid for a minute, not kept on
+  notes.pphat.me. See [`src/lib/handoff.ts`](src/lib/handoff.ts).
 - `robots.txt` blocks all crawling there, and canonical URLs point at notes.pphat.me.
 - Set up once on the `pphat.me` zone: SSL for SaaS on, a proxied fallback origin `custom.notes.pphat.me`
   (`AAAA 100::`), and the API's `NOTES_DOMAIN_ZONE_ID` plus the `NOTES_DOMAIN_CF_TOKEN` secret.
@@ -184,6 +188,6 @@ to this worker.
 
 - An account signed in with GitHub is separate from an email account with the same address.
 - Folder pins made while signed out aren't imported into the account.
-- One custom domain per account, and accounts that only use GitHub can't sign in on their custom domain.
+- One custom domain per account.
 - The API rate-limits per client IP, and every request reaches it from this worker, so writes share one
   bucket (20 a minute). Fine for personal use.
