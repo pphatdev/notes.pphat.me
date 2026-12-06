@@ -1,6 +1,8 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextResponse, type NextRequest } from "next/server";
 import { OAUTH_PENDING_COOKIE, isSameOrigin, safeNextPath } from "@/lib/auth-utils";
-import { signInWithTokens } from "@/lib/session";
+import { HANDOFF_TTL_MS, decodePending, handoffSecret, sealHandoff } from "@/lib/handoff";
+import { confirmTokensForHost, signInWithTokens } from "@/lib/session";
 
 const MAX_BODY = 16 * 1024;
 
@@ -30,9 +32,31 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   } catch {
     return fail(400);
   }
+  const { next: rawNext, handoff } = decodePending(pending);
+  const next = safeNextPath(rawNext);
+
+  // Sign-in for a user's own domain: hand the session over instead of keeping it here.
+  if (handoff) {
+    const { env } = await getCloudflareContext({ async: true });
+    const secret = handoffSecret((env as { HANDOFF_SECRET?: unknown }).HANDOFF_SECRET);
+    const tokens = secret ? await confirmTokensForHost(body, handoff.host) : null;
+    if (!secret || !tokens) {
+      const res = NextResponse.json(
+        { error: `This GitHub account doesn't own ${handoff.host}. Sign in with the account that added it.` },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
+      res.cookies.delete({ name: OAUTH_PENDING_COOKIE, path: "/auth" });
+      return res;
+    }
+    const blob = await sealHandoff({ ...tokens, host: handoff.host, nonce: handoff.nonce, next, exp: Date.now() + HANDOFF_TTL_MS }, secret);
+    const res = NextResponse.json({ next: `https://${handoff.host}/auth/handoff#${blob}` }, { headers: { "Cache-Control": "no-store" } });
+    res.cookies.delete({ name: OAUTH_PENDING_COOKIE, path: "/auth" });
+    return res;
+  }
+
   if (!(await signInWithTokens(body))) return fail(401);
 
-  const res = NextResponse.json({ next: safeNextPath(pending) }, { headers: { "Cache-Control": "no-store" } });
+  const res = NextResponse.json({ next }, { headers: { "Cache-Control": "no-store" } });
   res.cookies.delete({ name: OAUTH_PENDING_COOKIE, path: "/auth" });
   return res;
 }

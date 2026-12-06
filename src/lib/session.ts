@@ -37,7 +37,11 @@ export const NOT_DOMAIN_OWNER_ERROR = "This address belongs to another account. 
  * Always true on our own hosts.
  */
 async function mayUseThisHost(accessToken: string): Promise<boolean> {
-  const host = (await headers()).get("host");
+  return ownsHost(accessToken, (await headers()).get("host"));
+}
+
+/** Whether the token's account owns `host` (always true for our own hosts). */
+async function ownsHost(accessToken: string, host: string | null): Promise<boolean> {
   if (!isCustomHost(host)) return true;
   const res = await apiFetch("/notes-domain", { headers: { Authorization: `Bearer ${accessToken}` } });
   if (!res.ok) return false;
@@ -102,6 +106,23 @@ export async function signInWithTokens(tokens: unknown): Promise<boolean> {
   }
   await storeTokens(parsed.data);
   return true;
+}
+
+/**
+ * GitHub sign-in for a user's own domain, finishing on notes.pphat.me: confirm the tokens and
+ * that the account owns `host`, without storing them here (they're handed to `host`). On
+ * failure the session is revoked. Returns the confirmed pair, or null.
+ */
+export async function confirmTokensForHost(tokens: unknown, host: string): Promise<{ accessToken: string; refreshToken: string } | null> {
+  const parsed = tokenPairSchema.safeParse(tokens);
+  if (!parsed.success) return null;
+  const res = await apiFetch("/auth/me", { headers: { Authorization: `Bearer ${parsed.data.accessToken}` } });
+  if (!res.ok) return null;
+  if (!isCustomHost(host) || !(await ownsHost(parsed.data.accessToken, host))) {
+    await revoke(parsed.data.refreshToken);
+    return null;
+  }
+  return parsed.data;
 }
 
 /**
