@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hostName, isCustomHost, normaliseDomainInput } from "@/lib/domain";
+import { defaultSignInUrl, hostName, isCustomHost, normaliseDomainInput } from "@/lib/domain";
 import { notesDomainOrNullSchema } from "@/lib/schemas";
 
 describe("isCustomHost", () => {
@@ -48,5 +48,15 @@ describe("notesDomainOrNullSchema", () => {
       checkedAt: null,
     });
     expect(domain?.state).toBe("pending");
+  });
+});
+
+describe("defaultSignInUrl", () => {
+  it("points at the login page on notes.pphat.me", () => {
+    expect(defaultSignInUrl()).toBe("https://notes.pphat.me/login");
+  });
+
+  it("keeps where the user was going", () => {
+    expect(defaultSignInUrl("/notes/abc?tab=1")).toBe("https://notes.pphat.me/login?next=%2Fnotes%2Fabc%3Ftab%3D1");
   });
 });

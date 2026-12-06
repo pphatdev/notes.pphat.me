@@ -29,7 +29,7 @@ async function storeTokens(body: unknown): Promise<void> {
 }
 
 /** Shown when someone signs in on a custom domain that isn't theirs. */
-export const NOT_DOMAIN_OWNER_ERROR = "This address belongs to another account. Sign in on notes.pphat.me instead.";
+export const NOT_DOMAIN_OWNER_ERROR = "This address is private to the account that added it. Your notes are on notes.pphat.me.";
 
 /**
  * On a user's own domain, only its owner may sign in: otherwise whoever controls that
