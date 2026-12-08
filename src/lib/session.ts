@@ -28,6 +28,9 @@ async function storeTokens(body: unknown): Promise<void> {
   jar.set(REFRESH_COOKIE, refreshToken, { ...cookieBase(), maxAge: REFRESH_MAX_AGE });
 }
 
+/** Shown when the API can't be reached at all (network error, not an error response). */
+export const API_UNREACHABLE_ERROR = "Couldn't reach the sign-in service. Try again in a moment.";
+
 /** Shown when someone signs in on a custom domain that isn't theirs. */
 export const NOT_DOMAIN_OWNER_ERROR = "This address is private to the account that added it. Your notes are on notes.pphat.me.";
 
@@ -70,11 +73,17 @@ export async function hasSession(): Promise<boolean> {
  * Only callable where cookies can be set (server action / route handler).
  */
 export async function signIn(email: string, password: string): Promise<string | null> {
-  const res = await apiFetch("/auth/email/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
-  });
+  let res: Response;
+  try {
+    res = await apiFetch("/auth/email/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+  } catch {
+    // The API is down or unreachable (locally: `npm run dev` in api.pphat.me isn't running).
+    return API_UNREACHABLE_ERROR;
+  }
   const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
   if (!res.ok) {
     if (res.status === 429) return "Too many attempts. Wait a minute and try again.";
