@@ -95,7 +95,7 @@ export function LinksView({
                       </span>
                     ) : null}
                   </summary>
-                  <ul className={`relative ml-[29px] border-l pb-2 ${style.line}`}>
+                  <ul className={`relative ml-7.25 border-l pb-2 ${style.line}`}>
                     {folder.links.map((link) => (
                       <LinkRow key={link.id} link={link} timeZone={timeZone} showCategory={false} actions={actions} guest={guest} />
                     ))}

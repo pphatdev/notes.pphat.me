@@ -17,12 +17,12 @@ export function BlueprintBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute top-[-5rem] bottom-[-2rem] left-1/2 -z-10 w-[min(calc(100vw-2rem),1280px)] -translate-x-1/2"
+      className="pointer-events-none absolute -top-20 -bottom-8 left-1/2 -z-10 w-[min(calc(100vw-2rem),1280px)] -translate-x-1/2"
     >
       {/* The grid fades out towards the edges. */}
-      <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_72%)]">
+      <div className="absolute inset-0 mask-[radial-gradient(ellipse_at_center,black_35%,transparent_72%)]">
         {/* Grid lines every 48px. */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--border-subtle)_1px,transparent_1px),linear-gradient(to_bottom,var(--border-subtle)_1px,transparent_1px)] bg-[size:48px_48px] bg-center opacity-70" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--border-subtle)_1px,transparent_1px),linear-gradient(to_bottom,var(--border-subtle)_1px,transparent_1px)] bg-size-[48px_48px] bg-center opacity-70" />
         {/* Plus marks every 96px, on the grid crossings. */}
         <div
           className="absolute inset-0 bg-border-strong"

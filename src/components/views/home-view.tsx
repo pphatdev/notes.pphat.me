@@ -291,7 +291,7 @@ export function HomeHero({ todayLabel, openTasks = 0, focus }: { todayLabel: str
           </>
         ) : null}
       </p>
-      <h1 className="type-display text-balance sm:text-[56px] sm:leading-[60px]">
+      <h1 className="type-display text-balance sm:text-[56px] sm:leading-15">
         <GradientTitle text="Search the web, or your own notes" />
       </h1>
 
