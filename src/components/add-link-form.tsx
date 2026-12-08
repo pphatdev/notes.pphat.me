@@ -11,10 +11,13 @@ import { LinkIcon } from "./icons";
 export function AddLinkForm({
   categories,
   autoFocus,
+  defaultCategory,
   addLink,
 }: {
   categories: string[];
   autoFocus?: boolean;
+  /** Prefill the category, e.g. the folder being viewed. */
+  defaultCategory?: string;
   addLink: AppActions["addLink"];
 }) {
   const [state, action, pending] = useActionState<AddLinkState, FormData>(addLink, { error: null, savedAt: 0 });
@@ -57,6 +60,7 @@ export function AddLinkForm({
           placeholder="Category"
           aria-label="Category"
           list="link-categories"
+          defaultValue={defaultCategory}
           maxLength={40}
           className="field h-9 min-w-28 flex-1 py-1.5"
         />

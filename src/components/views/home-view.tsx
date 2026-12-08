@@ -4,7 +4,8 @@ import { FOLDER_STYLES, type FolderColor, folderMeta, toFolders, UNCATEGORISED }
 import { DEFAULT_TAGS, noteTags } from "@/lib/notes";
 import type { Link as SavedLink, Note, Task } from "@/lib/schemas";
 import { EmptyState } from "../empty-state";
-import { ArrowRightIcon, CheckIcon, LinkIcon, PinIcon, PlusIcon } from "../icons";
+import { AddLinkForm } from "../add-link-form";
+import { ArrowRightIcon, CheckIcon, CloseIcon, LinkIcon, NotebookIcon, PinIcon, PlusIcon } from "../icons";
 import { NoteCapture } from "../note-capture";
 import { NoteCard } from "../note-card";
 import { QuickLinkCard } from "../quick-link-card";
@@ -64,6 +65,15 @@ export function HomeView({
   const active = folders.find((f) => f.name === linkCategory)?.name;
   // Pinned bookmarks first, then newest (the API's order).
   const shown = active ? data.links.filter((l) => l.category.trim() === active) : data.links;
+  // "Add" opens the add form in place (?focus=link), keeping the folder filter. Plain links, so it works before hydration.
+  const adding = focus === "link";
+  const homeHref = (add: boolean) => {
+    const params = new URLSearchParams();
+    if (active) params.set("lc", active);
+    if (add) params.set("focus", "link");
+    const query = params.toString();
+    return `/${query ? `?${query}` : ""}#links-heading`;
+  };
 
   const captureTags = [...new Set([...data.notes.flatMap((n) => noteTags(n.content)), ...DEFAULT_TAGS])].slice(0, 6);
   // Newest first on home, so a task added here is always visible; /today keeps the planner order.
@@ -83,17 +93,17 @@ export function HomeView({
           title="Bookmarks"
           count={data.allLinksTotal}
           action={
-            data.allLinksTotal ? (
-              <Link
-                href="/links?focus=link"
-                prefetch={false}
-                className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-border-subtle px-2 type-label text-on-surface-variant transition-colors duration-120 ease-out hover:border-border-strong hover:bg-surface-low hover:text-on-surface"
-              >
-                <PlusIcon className="size-3.5" />
-                Add
-                <span className="sr-only"> a bookmark</span>
-              </Link>
-            ) : null
+            <Link
+              href={homeHref(!adding)}
+              prefetch={false}
+              aria-controls={adding ? "home-add-link" : undefined}
+              aria-expanded={adding}
+              className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-border-subtle px-2 type-label text-on-surface-variant transition-colors duration-120 ease-out hover:border-border-strong hover:bg-surface-low hover:text-on-surface"
+            >
+              {adding ? <CloseIcon className="size-3.5" /> : <PlusIcon className="size-3.5" />}
+              {adding ? "Close" : "Add"}
+              <span className="sr-only">{adding ? " the bookmark form" : " a bookmark"}</span>
+            </Link>
           }
         >
           {folders.length ? (
@@ -125,6 +135,12 @@ export function HomeView({
           ) : null}
         </SectionHeading>
 
+        {adding ? (
+          <div id="home-add-link">
+            <AddLinkForm categories={folders.map((f) => f.name)} defaultCategory={active} autoFocus addLink={actions.addLink} />
+          </div>
+        ) : null}
+
         {shown.length ? (
           <ul className={GRID}>
             {shown.slice(0, HOME_LINKS_SHOWN).map((link) => (
@@ -133,13 +149,13 @@ export function HomeView({
               </li>
             ))}
           </ul>
-        ) : (
+        ) : adding ? null : (
           <EmptyState
             icon={<LinkIcon className="size-5" />}
             title="No bookmarks yet"
             hint="Save the pages you open every day. They show up here, one click away."
             action={
-              <Link href="/links?focus=link" prefetch={false} className="btn-secondary">
+              <Link href={homeHref(true)} prefetch={false} className="btn-secondary">
                 <PlusIcon />
                 Add a bookmark
               </Link>
@@ -272,15 +288,27 @@ export function HomeHero({ todayLabel, openTasks = 0, focus }: { todayLabel: str
         ) : null}
       </p>
       <h1 className="type-display text-balance sm:text-[56px] sm:leading-[60px]">
-        <GradientTitle text="Find a note, jump to a bookmark" />
+        <GradientTitle text="Search the web, or your own notes" />
       </h1>
-      <p className="mx-auto mt-3 max-w-xl text-[15px] leading-6 text-pretty text-on-surface-variant">
-        Search Google, or your saved bookmarks and notes with Notes, or capture a thought below.
-      </p>
-      <div className="mx-auto mt-8 max-w-2xl text-left">
+      <div className="mx-auto mt-10 max-w-2xl text-left">
         {/* The home page is the new tab: start typing straight away, unless a link asked to focus something else. */}
         <Searchbar target="google" autoFocus={!focus || focus === "search"} />
       </div>
+      <p className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] leading-5 text-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <kbd>↵</kbd> Google
+        </span>
+        <span aria-hidden="true">·</span>
+        <span className="inline-flex items-center gap-1.5">
+          <NotebookIcon className="size-3.5" /> Notes for your bookmarks and notes
+        </span>
+        <span aria-hidden="true" className="[@media(hover:none)]:hidden">
+          ·
+        </span>
+        <span className="inline-flex items-center gap-1.5 [@media(hover:none)]:hidden">
+          <kbd>⌘K</kbd> from anywhere
+        </span>
+      </p>
     </section>
   );
 }
