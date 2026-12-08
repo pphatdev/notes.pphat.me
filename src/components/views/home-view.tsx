@@ -5,6 +5,7 @@ import { DEFAULT_TAGS, noteTags } from "@/lib/notes";
 import type { Link as SavedLink, Note, Task } from "@/lib/schemas";
 import { EmptyState } from "../empty-state";
 import { AddLinkForm } from "../add-link-form";
+import { BlueprintBackdrop, Corners } from "../blueprint";
 import { ArrowRightIcon, CheckIcon, CloseIcon, LinkIcon, NotebookIcon, PinIcon, PlusIcon } from "../icons";
 import { NoteCapture } from "../note-capture";
 import { NoteCard } from "../note-card";
@@ -277,8 +278,11 @@ export function formatTodayLabel(today: string): string {
  */
 export function HomeHero({ todayLabel, openTasks = 0, focus }: { todayLabel: string; openTasks?: number; focus?: string }) {
   return (
-    <section className="text-center">
+    // Blueprint hero (after registry.pphat.me): grid backdrop, `//` eyebrow, a bracketed search panel.
+    <section className="relative isolate pt-4 pb-6 text-center sm:pt-8 sm:pb-10">
+      <BlueprintBackdrop />
       <p className="eyebrow mb-5">
+        <span className="text-primary">{"//"}</span>
         {todayLabel}
         {openTasks ? (
           <>
@@ -290,25 +294,29 @@ export function HomeHero({ todayLabel, openTasks = 0, focus }: { todayLabel: str
       <h1 className="type-display text-balance sm:text-[56px] sm:leading-[60px]">
         <GradientTitle text="Search the web, or your own notes" />
       </h1>
-      <div className="mx-auto mt-10 max-w-2xl text-left">
+
+      <Corners tone="primary" className="mx-auto mt-10 max-w-2xl bg-background/60 p-3 text-left backdrop-blur-[2px] sm:p-4">
+        <div aria-hidden="true" className="mb-3 flex items-center justify-between px-1 font-mono text-[10px] tracking-[0.12em] text-muted uppercase">
+          <span className="inline-flex items-center gap-2">
+            <span className="size-1.5 bg-primary" />
+            Query → Google
+          </span>
+          <span className="[@media(hover:none)]:hidden">Index://search</span>
+        </div>
         {/* The home page is the new tab: start typing straight away, unless a link asked to focus something else. */}
         <Searchbar target="google" autoFocus={!focus || focus === "search"} />
-      </div>
-      <p className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] leading-5 text-muted">
-        <span className="inline-flex items-center gap-1.5">
-          <kbd>↵</kbd> Google
-        </span>
-        <span aria-hidden="true">·</span>
-        <span className="inline-flex items-center gap-1.5">
-          <NotebookIcon className="size-3.5" /> Notes for your bookmarks and notes
-        </span>
-        <span aria-hidden="true" className="[@media(hover:none)]:hidden">
-          ·
-        </span>
-        <span className="inline-flex items-center gap-1.5 [@media(hover:none)]:hidden">
-          <kbd>⌘K</kbd> from anywhere
-        </span>
-      </p>
+        <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-1 font-mono text-[11px] leading-4 tracking-wide text-muted uppercase sm:justify-between">
+          <span className="inline-flex items-center gap-1.5">
+            <kbd>↵</kbd> Google
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <NotebookIcon className="size-3.5" /> Notes: bookmarks and notes
+          </span>
+          <span className="inline-flex items-center gap-1.5 [@media(hover:none)]:hidden">
+            <kbd>⌘K</kbd> From anywhere
+          </span>
+        </p>
+      </Corners>
     </section>
   );
 }
