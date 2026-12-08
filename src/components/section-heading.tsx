@@ -7,6 +7,7 @@ export function SectionHeading({
   title,
   count,
   countLabel,
+  action,
   children,
 }: {
   id: string;
@@ -14,6 +15,8 @@ export function SectionHeading({
   count?: number;
   /** Screen-reader text after the count, e.g. "open". */
   countLabel?: string;
+  /** A small button beside the title, e.g. "Add". */
+  action?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
@@ -28,6 +31,7 @@ export function SectionHeading({
             {countLabel ? <span className="sr-only"> {countLabel}</span> : null}
           </span>
         ) : null}
+        {action ? <div className="ml-1 self-center">{action}</div> : null}
       </div>
       {children ? <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">{children}</div> : null}
     </div>

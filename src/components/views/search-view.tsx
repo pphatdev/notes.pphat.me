@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { AppActions } from "@/lib/app-actions";
 import type { Link as SavedLink, Note } from "@/lib/schemas";
+import { googleSearchUrl } from "@/lib/web-search";
 import { LinkRow } from "../link-row";
 import { NoteCard } from "../note-card";
 import { Searchbar } from "../searchbar";
@@ -50,6 +51,9 @@ export function SearchView({
         <div>
           <p className="type-mono mb-1 text-muted">{notesTotal + linksTotal} results</p>
           <h1 className="type-display">“{q}”</h1>
+          <a href={googleSearchUrl(q)} className="type-label mt-2 inline-block text-primary hover:underline">
+            Search Google for “{q}”
+          </a>
         </div>
       </div>
 

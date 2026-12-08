@@ -78,7 +78,24 @@ export function HomeView({
 
       {/* ------------------------------------------------ bookmarks */}
       <section aria-labelledby="links-heading" className="space-y-4">
-        <SectionHeading id="links-heading" title="Bookmarks" count={data.allLinksTotal}>
+        <SectionHeading
+          id="links-heading"
+          title="Bookmarks"
+          count={data.allLinksTotal}
+          action={
+            data.allLinksTotal ? (
+              <Link
+                href="/links?focus=link"
+                prefetch={false}
+                className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-border-subtle px-2 type-label text-on-surface-variant transition-colors duration-120 ease-out hover:border-border-strong hover:bg-surface-low hover:text-on-surface"
+              >
+                <PlusIcon className="size-3.5" />
+                Add
+                <span className="sr-only"> a bookmark</span>
+              </Link>
+            ) : null
+          }
+        >
           {folders.length ? (
             // Plain links (?lc=), so filtering works before hydration. Pinned folders come first.
             <nav aria-label="Bookmark folders" className="flex flex-wrap gap-0.5">
@@ -258,10 +275,11 @@ export function HomeHero({ todayLabel, openTasks = 0, focus }: { todayLabel: str
         <GradientTitle text="Find a note, jump to a bookmark" />
       </h1>
       <p className="mx-auto mt-3 max-w-xl text-[15px] leading-6 text-pretty text-on-surface-variant">
-        Search across your saved bookmarks and notes, or capture a thought below.
+        Search Google, or your saved bookmarks and notes with Notes, or capture a thought below.
       </p>
       <div className="mx-auto mt-8 max-w-2xl text-left">
-        <Searchbar autoFocus={focus === "search"} />
+        {/* The home page is the new tab: start typing straight away, unless a link asked to focus something else. */}
+        <Searchbar target="google" autoFocus={!focus || focus === "search"} />
       </div>
     </section>
   );
