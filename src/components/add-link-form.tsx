@@ -53,7 +53,7 @@ export function AddLinkForm({
           placeholder="Title (optional)"
           aria-label="Title"
           maxLength={200}
-          className="field h-9 min-w-40 flex-[2] py-1.5"
+          className="field h-9 min-w-40 flex-2 py-1.5"
         />
         <input
           name="category"
