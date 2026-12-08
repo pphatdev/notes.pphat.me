@@ -21,7 +21,8 @@ export function contentSecurityPolicy({ dev = false } = {}) {
     "frame-ancestors": ["'none'"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
-    "form-action": ["'self'"],
+    // The search bar's "Google" button submits the query to Google search.
+    "form-action": ["'self'", "https://www.google.com"],
     "manifest-src": ["'self'"],
   };
   const policy = Object.entries(directives)
