@@ -5,24 +5,12 @@
       "url": "https://github.com/pphatdev/skills.git",
       "targetDir": ".agent/skills",
       "installedAt": "2026-12-11T09:22:18.197Z",
-      "updatedAt": "2026-12-11T09:24:54.752Z",
+      "updatedAt": "2026-12-11T09:29:57.298Z",
       "skills": [
         {
           "name": "defensive-security-audit",
           "id": "pphatdev/defensive-security-audit",
           "dir": ".agent/skills/defensive-security-audit",
-          "description": "Audits a project codebase and architecture for high-risk security weaknesses, models potential intrusion flows conceptually, and provides defensive remediation steps."
-        },
-        {
-          "name": "defensive-security-audit",
-          "id": "pphatdev/defensive-security-audit",
-          "dir": ".amp/skills/defensive-security-audit",
-          "description": "Audits a project codebase and architecture for high-risk security weaknesses, models potential intrusion flows conceptually, and provides defensive remediation steps."
-        },
-        {
-          "name": "defensive-security-audit",
-          "id": "pphatdev/defensive-security-audit",
-          "dir": ".claude/skills/defensive-security-audit",
           "description": "Audits a project codebase and architecture for high-risk security weaknesses, models potential intrusion flows conceptually, and provides defensive remediation steps."
         }
       ]
