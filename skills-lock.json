@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "defensive-security-audit": {
+      "source": "pphatdev/skills",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/pphatdev/defensive-security-audit/SKILL.md",
+      "computedHash": "8484b1dfe32aa1296b55fdef71f925d112e970d785f9c21c56bcdd190d6cbd35"
+    },
+    "skills": {
+      "source": "pphatdev/skills",
+      "sourceType": "github",
+      "skillPath": ".",
+      "computedHash": "437134c1e0e9261249ea1d8132b292ea0ae53e95605f31b581ee1f7a8f7d079f"
+    }
+  }
+}
